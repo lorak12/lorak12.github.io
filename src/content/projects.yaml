@@ -1,4 +1,4 @@
-# Curation layered on top of GitHub data. Keys are repo names (or standalone slugs).
+# Curation layered on top of GitHub data. Keys are repo names; non-repo entries need `standalone: true`.
 # TODO(owner): replace every placeholder pitch below with real copy (en + pl).
 quizly:
   title: Quizly

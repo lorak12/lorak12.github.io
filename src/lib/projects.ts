@@ -18,6 +18,8 @@ export interface CurationEntry {
   live?: string;
   code?: string | false;
   hidden?: boolean;
+  /** Not a GitHub repo: becomes a project from curation alone. Other unmatched keys are skipped. */
+  standalone?: boolean;
   stack?: string[];
   year?: number;
   status?: "live" | "wip" | "archived";
@@ -89,19 +91,35 @@ function build(slug: string, repo: Repo | null, entry: CurationEntry, user: stri
   };
 }
 
-export function mergeProjects(repos: Repo[], curation: Curation, user: string): Project[] {
+/**
+ * Repos from the API, each layered with its curation entry. A curation key the API did not return
+ * falls back to the same-named repo in `cache` (repo not tagged yet), then to a standalone project
+ * if marked `standalone: true`; anything else is skipped with a warning (typo guard).
+ */
+export function mergeProjects(repos: Repo[], curation: Curation, user: string, cache: Repo[] = []): Project[] {
   const pushed = new Map<string, string>();
   const projects: Project[] = [];
   const names = new Set(repos.map((r) => r.name));
+  const cached = new Map(cache.map((r) => [r.name, r]));
+  const add = (slug: string, repo: Repo | null, entry: CurationEntry) => {
+    if (repo) pushed.set(slug, repo.pushedAt);
+    projects.push(build(slug, repo, entry, user));
+  };
   for (const repo of repos) {
     const entry = curation[repo.name] ?? {};
-    if (entry.hidden) continue;
-    pushed.set(repo.name, repo.pushedAt);
-    projects.push(build(repo.name, repo, entry, user));
+    if (!entry.hidden) add(repo.name, repo, entry);
   }
   for (const [slug, entry] of Object.entries(curation)) {
     if (names.has(slug) || entry.hidden) continue;
-    projects.push(build(slug, null, entry, user));
+    const fromCache = cached.get(slug);
+    if (fromCache) {
+      console.warn(`[portfolio] ${slug}: not tagged \`portfolio\`, using cached data`);
+      add(slug, fromCache, entry);
+    } else if (entry.standalone) {
+      add(slug, null, entry);
+    } else {
+      console.warn(`[portfolio] ${slug}: curation key matches no repo and is not \`standalone: true\`; skipped`);
+    }
   }
   return projects.sort((a, b) => {
     if (a.flagship !== b.flagship) return a.flagship ? -1 : 1;

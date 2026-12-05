@@ -11,14 +11,12 @@ let memo: Promise<Project[]> | null = null;
 /** Build-time entry point: live GitHub data (cache fallback) merged with curation. Memoised per build. */
 export function getProjects(): Promise<Project[]> {
   memo ??= (async () => {
-    const { repos, source } = await loadRepos({
-      token: process.env.GITHUB_TOKEN,
-      cache: cache as Repo[],
-    });
+    const cached = cache as Repo[];
+    const { repos, source } = await loadRepos({ token: process.env.GITHUB_TOKEN, cache: cached });
     console.info(`[portfolio] ${repos.length} repos from ${source}`);
     const raw = readFileSync(resolve(process.cwd(), "src/content/projects.yaml"), "utf8");
     const curation = (parse(raw) ?? {}) as Curation;
-    return mergeProjects(repos, curation, GITHUB_USER);
+    return mergeProjects(repos, curation, GITHUB_USER, cached);
   })();
   return memo;
 }

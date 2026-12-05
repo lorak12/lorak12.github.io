@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Repo } from "../../src/lib/github";
 import { mergeProjects, pickText, resolveLive } from "../../src/lib/projects";
 
@@ -60,7 +60,7 @@ describe("mergeProjects", () => {
   });
 
   it("standalone curation entries become projects with code null", () => {
-    const [p] = mergeProjects([], { solo: { title: "Solo", live: "https://s.io", pitch: { en: "x" } } }, "u");
+    const [p] = mergeProjects([], { solo: { standalone: true, title: "Solo", live: "https://s.io", pitch: { en: "x" } } }, "u");
     expect(p).toMatchObject({ slug: "solo", title: "Solo", code: null, live: "https://s.io", cluster: "other", status: "live" });
   });
 
@@ -73,5 +73,64 @@ describe("mergeProjects", () => {
     ];
     const out = mergeProjects(repos, { f2: { flagship: true, order: 2 }, f1: { flagship: true, order: 1 } }, "u");
     expect(out.map((p) => p.slug)).toEqual(["f1", "f2", "new", "old"]);
+  });
+});
+
+describe("mergeProjects with the repo cache", () => {
+  afterEach(() => vi.restoreAllMocks());
+  const names = ["quizly", "rvc-voice-kit", "kite-mc-client", "Valmora", "kira", "mmorpg-plugin", "dotfiles"];
+  const cache = names.map((name, i) =>
+    repo({
+      name,
+      language: "Lang" + i,
+      pushedAt: `202${i}-06-01T00:00:00Z`,
+      htmlUrl: `https://github.com/lorak12/${name}`,
+      homepage: name === "quizly" ? "https://quizly.example" : null,
+    }),
+  );
+  const curation = {
+    quizly: { title: "Quizly", flagship: true, order: 1 },
+    "rvc-voice-kit": { flagship: true, order: 2 },
+    "kite-mc-client": { flagship: true, order: 3 },
+    Valmora: { cluster: "games" as const },
+  };
+
+  it("falls back to cached repo data for curated keys the API did not return, and warns", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const kira = cache.find((r) => r.name === "kira")!;
+    const out = mergeProjects([kira], curation, "lorak12", cache);
+    const quizly = out.find((p) => p.slug === "quizly")!;
+    expect(quizly).toMatchObject({
+      live: "https://quizly.example",
+      code: "https://github.com/lorak12/quizly",
+      stack: ["Lang0"],
+      year: 2020,
+    });
+    for (const slug of ["rvc-voice-kit", "kite-mc-client", "Valmora"]) {
+      const p = out.find((x) => x.slug === slug)!;
+      expect(p.code).toBe(`https://github.com/lorak12/${slug}`);
+      expect(p.stack).toHaveLength(1);
+      expect(p.year).not.toBeNull();
+    }
+    expect(out.map((p) => p.slug).slice(0, 3)).toEqual(["quizly", "rvc-voice-kit", "kite-mc-client"]);
+    const msgs = warn.mock.calls.map((c) => c.join(" "));
+    for (const slug of ["quizly", "rvc-voice-kit", "kite-mc-client", "Valmora"]) {
+      expect(msgs.some((m) => m.includes(slug) && m.includes("not tagged `portfolio`, using cached data"))).toBe(true);
+    }
+  });
+
+  it("skips (and warns about) a key that matches no repo and is not standalone", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const out = mergeProjects([], { quizlly: { title: "Typo" } }, "u", cache);
+    expect(out).toEqual([]);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0].join(" "))).toContain("quizlly");
+  });
+
+  it("standalone: true still yields a project even with a cache", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const out = mergeProjects([], { solo: { standalone: true, title: "Solo" } }, "u", cache);
+    expect(out.map((p) => p.slug)).toEqual(["solo"]);
+    expect(warn).not.toHaveBeenCalled();
   });
 });

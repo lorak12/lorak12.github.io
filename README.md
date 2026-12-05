@@ -28,13 +28,30 @@ Playwright config reuses an existing server.
 
 ## Adding a project
 
+### First time: tag all seeded repos in one go
+
+The curated repos in `src/content/projects.yaml` are seeded from the committed cache. A curated repo
+that the GitHub search does not return (not tagged yet) keeps using its cached data and the build
+logs `not tagged \`portfolio\`, using cached data`. Tag them all at once so the live data takes over,
+then refresh and commit the cache:
+
+```sh
+for r in quizly rvc-voice-kit kite-mc-client Valmora kira mmorpg-plugin dotfiles; do
+  gh repo edit lorak12/$r --add-topic portfolio
+done
+npm run sync
+git add src/data/repos.cache.json && git commit -m "chore: refresh repo cache"
+```
+
+### Any new repo
+
 1. Add the `portfolio` topic to the repo:
    ```sh
    gh repo edit lorak12/<repo> --add-topic portfolio
    ```
 2. Wait for the nightly build, or trigger **Actions -> Deploy to GitHub Pages -> Run workflow**.
-3. Optional: curate it in `src/content/projects.yaml`. Keys are repo names (or standalone slugs for
-   things that are not repos). Every field is optional:
+3. Optional: curate it in `src/content/projects.yaml`. Keys are repo names (or slugs marked
+   `standalone: true` for things that are not repos). Every field is optional:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -50,6 +67,7 @@ Playwright config reuses an existing server.
 | `live` | URL | Live link. Overrides repo `homepage`, then `https://lorak12.github.io/<repo>/` if the repo has Pages. |
 | `code` | URL or `false` | Code link. Defaults to the repo URL; `false` hides it (also for private repos). |
 | `hidden` | boolean | Exclude from the site entirely. |
+| `standalone` | boolean | The entry is not a GitHub repo and becomes a project from curation alone. A key that matches no tagged repo, no cached repo and is not `standalone` is skipped with a build warning (typo guard). |
 | `stack` | string list | Technology tags. |
 | `year` | number | Year shown. Defaults to the year of the last push. |
 | `status` | `live` \| `wip` \| `archived` | Status dot. |
