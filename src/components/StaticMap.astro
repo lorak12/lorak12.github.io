@@ -1,9 +1,10 @@
 ---
 /**
- * Server-rendered, non-interactive render of the latent-space map so the first screen is
- * never empty. Task 5's LatentMap island replaces it inside #map-root.
+ * Server-rendered, non-interactive render of the latent-space map: the no-JS fallback and the
+ * content the LatentMap island swaps out on hydration. Its styles are global (namespaced under
+ * `#map-root .map`) so the island's SVG, which reuses these class names, looks identical.
  */
-import { CLUSTERS, type ClusterId, type PlacedProject } from "../lib/layout";
+import { CLUSTERS, GRID, MAP_H, MAP_W, clusterRings, labelCard, type PlacedProject } from "../lib/layout";
 import type { Lang } from "../lib/lang";
 import { t } from "../i18n/t";
 
@@ -13,38 +14,15 @@ interface Props {
   selected?: string;
 }
 const { lang, dots, selected } = Astro.props;
-const W = 1000;
-const H = 600;
-
-const clusters = (Object.keys(CLUSTERS) as ClusterId[])
-  .map((id) => {
-    const [ax, ay] = CLUSTERS[id].anchor;
-    const members = dots.filter((d) => d.cluster === id);
-    const reach = Math.max(0, ...members.map((d) => Math.hypot(d.x - ax, d.y - ay)));
-    return { id, ax, ay, r: Math.max(56, reach + 34), n: members.length };
-  })
-  .filter((c) => c.n > 0);
-
+const clusters = clusterRings(dots);
 const sel = dots.find((d) => d.slug === selected);
-const grid = { xs: [100, 200, 300, 400, 500, 600, 700, 800, 900], ys: [100, 200, 300, 400, 500] };
-// Label card next to the selected dot; flips side near the right/bottom edge.
-const card = sel && {
-  w: Math.max(120, sel.title.length * 11 + 60),
-  left: sel.x > W - 260,
-  up: sel.y > H - 90,
-};
+const card = sel && labelCard(sel.x, sel.y, sel.title);
 ---
 
-<svg
-  class="map"
-  viewBox={`0 0 ${W} ${H}`}
-  role="img"
-  aria-labelledby="map-title"
-  preserveAspectRatio="xMidYMid meet"
->
+<svg class="map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="img" aria-labelledby="map-title" preserveAspectRatio="xMidYMid meet">
   <title id="map-title">{t(lang, "map.label")}</title>
   <g class="grid" aria-hidden="true">
-    {grid.xs.map((x) => grid.ys.map((y) => <path d={`M${x - 4} ${y}h8M${x} ${y - 4}v8`} />))}
+    {GRID.xs.map((x) => GRID.ys.map((y) => <path d={`M${x - 4} ${y}h8M${x} ${y - 4}v8`} />))}
   </g>
   <g class="clusters">
     {
@@ -63,7 +41,7 @@ const card = sel && {
       dots.map((d) =>
         d.slug === selected ? null : (
           <g>
-            <circle class="dot" cx={d.x} cy={d.y} r="5" />
+            <circle class="dot" cx={d.x} cy={d.y} r="6" />
             {d.flagship && (
               <text class="dot-label" x={d.x + 12} y={d.y + 4}>
                 {d.title}
@@ -78,8 +56,8 @@ const card = sel && {
     sel && card && (
       <g class="selected">
         <circle class="sel-ring" cx={sel.x} cy={sel.y} r="14" />
-        <circle class="sel-dot" cx={sel.x} cy={sel.y} r="6" />
-        <g transform={`translate(${card.left ? sel.x - 22 - card.w : sel.x + 22} ${card.up ? sel.y - 46 : sel.y + 10})`}>
+        <circle class="dot sel-dot" cx={sel.x} cy={sel.y} r="6" />
+        <g transform={`translate(${card.x} ${card.y})`}>
           <rect class="card" width={card.w} height="36" />
           <text class="card-text" x="12" y="23">
             {sel.title}
@@ -91,55 +69,55 @@ const card = sel && {
   }
 </svg>
 
-<style>
-  .map {
+<style is:global>
+  #map-root .map {
     display: block;
     width: 100%;
     height: 100%;
     font-family: var(--font-mono);
   }
-  .grid path {
+  #map-root .grid path {
     stroke: var(--line);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }
-  .ring {
+  #map-root .ring {
     fill: none;
     stroke: var(--line);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }
-  .cluster-label {
+  #map-root .cluster-label {
     fill: var(--fg-muted);
     font-size: 15px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
-  .dot {
+  #map-root .dot {
     fill: var(--fg);
   }
-  .dot-label {
+  #map-root .dot-label {
     fill: var(--fg-muted);
     font-size: 15px;
   }
-  .sel-dot {
+  #map-root .sel-dot {
     fill: var(--signal);
   }
-  .sel-ring {
+  #map-root .sel-ring {
     fill: none;
     stroke: var(--signal);
     stroke-width: 1.5;
     vector-effect: non-scaling-stroke;
   }
-  .card {
+  #map-root .card {
     fill: var(--fg);
   }
-  .card-text {
+  #map-root .card-text {
     fill: var(--ink-0);
     font-size: 17px;
     font-weight: 600;
   }
-  .card-star {
+  #map-root .card-star {
     fill: var(--signal);
   }
 </style>

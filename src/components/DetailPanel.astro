@@ -2,7 +2,7 @@
 import Button from "./Button.astro";
 import Kbd from "./Kbd.astro";
 import Tag from "./Tag.astro";
-import { CLUSTERS } from "../lib/layout";
+import { CLUSTERS, MAP_H, MAP_W } from "../lib/layout";
 import type { Project } from "../lib/projects";
 import type { Lang } from "../lib/lang";
 import { t } from "../i18n/t";
@@ -21,28 +21,48 @@ const { project: p, lang, href, pitch, index, total, x, y } = Astro.props;
 const MARK = { live: "●", wip: "◐", archived: "○" } as const;
 const pad = (n: number) => String(n).padStart(2, "0");
 const coord = (v: number, max: number) => (v / max).toFixed(2);
+const statusLabels = JSON.stringify({
+  live: t(lang, "status.live"),
+  wip: t(lang, "status.wip"),
+  archived: t(lang, "status.archived"),
+});
 ---
 
-<aside id="detail" class="detail" data-selected={p.slug} aria-live="polite" aria-labelledby="detail-title">
+<!--
+  Server-renders the first flagship; the script below re-renders it client-side on every
+  "project:select" event from #projects-data. [data-d] marks the fields it rewrites, and the
+  templates hold the Live/Code buttons it clones (they are omitted, not disabled, when null).
+-->
+
+<aside
+  id="detail"
+  class="detail"
+  data-selected={p.slug}
+  data-status-labels={statusLabels}
+  aria-live="polite"
+  aria-labelledby="detail-title"
+>
   <div class="head">
     <span>{t(lang, "detail.selected")}</span>
-    <span class="count">{pad(index + 1)} / {pad(total)}</span>
+    <span class="count" data-d="count">{pad(index + 1)} / {pad(total)}</span>
   </div>
   <div class="body">
     <p class="where">
-      <Tag>{CLUSTERS[p.cluster].label[lang]}</Tag>
-      <span class="xy" aria-hidden="true">x {coord(x, 1000)} · y {coord(y, 600)}</span>
+      <Tag><span data-d="cluster">{CLUSTERS[p.cluster].label[lang]}</span></Tag>
+      <span class="xy" aria-hidden="true" data-d="xy">x {coord(x, MAP_W)} · y {coord(y, MAP_H)}</span>
     </p>
     <h2 id="detail-title" class="title">
-      <a href={href}>{p.title}</a>{p.flagship && <span class="star" aria-hidden="true">★</span>}
+      <a href={href} data-d="title">{p.title}</a><span class="star" aria-hidden="true" data-d="star" hidden={!p.flagship}>★</span>
     </h2>
-    {pitch && <p class="pitch">{pitch}</p>}
+    <p class="pitch" data-d="pitch" hidden={!pitch}>{pitch}</p>
     <dl class="facts">
-      <div><dt>{t(lang, "detail.stack")}</dt><dd>{p.stack.join(" · ") || "—"}</dd></div>
-      <div><dt>{t(lang, "detail.year")}</dt><dd>{p.year ?? "—"}</dd></div>
+      <div><dt>{t(lang, "detail.stack")}</dt><dd data-d="stack">{p.stack.join(" · ") || "—"}</dd></div>
+      <div><dt>{t(lang, "detail.year")}</dt><dd data-d="year">{p.year ?? "—"}</dd></div>
       <div>
         <dt>{t(lang, "detail.status")}</dt>
-        <dd><span aria-hidden="true">{MARK[p.status]}</span> {t(lang, `status.${p.status}`)}</dd>
+        <dd>
+          <span aria-hidden="true" data-d="mark">{MARK[p.status]}</span>{" "}<span data-d="status">{t(lang, `status.${p.status}`)}</span>
+        </dd>
       </div>
     </dl>
   </div>
@@ -61,9 +81,82 @@ const coord = (v: number, max: number) => (v / max).toFixed(2);
         </Button>
       )
     }
-    <Button href={href}>{t(lang, "detail.open")} <Kbd>↵</Kbd></Button>
+    <Button href={href} data-d="open">{t(lang, "detail.open")} <Kbd>↵</Kbd></Button>
   </div>
+  <template data-tpl="live">
+    <Button href="" variant="primary" action="live" external>
+      <span aria-hidden="true">▶</span> {t(lang, "project.live")} <Kbd>L</Kbd>
+    </Button>
+  </template>
+  <template data-tpl="code">
+    <Button href="" action="code" external>
+      <span aria-hidden="true">↗</span> {t(lang, "project.code")} <Kbd>C</Kbd>
+    </Button>
+  </template>
 </aside>
+
+<script>
+  import { CLUSTERS, MAP_H, MAP_W, type ClusterId } from "../lib/layout";
+
+  interface Item {
+    slug: string;
+    title: string;
+    pitch: string;
+    cluster: ClusterId;
+    x: number;
+    y: number;
+    live: string | null;
+    code: string | null;
+    href: string;
+    flagship: boolean;
+    stack: string[];
+    year: number | null;
+    status: "live" | "wip" | "archived";
+  }
+
+  const MARK = { live: "●", wip: "◐", archived: "○" } as const;
+  const aside = document.getElementById("detail");
+  const raw = document.getElementById("projects-data")?.textContent;
+  if (aside && raw) {
+    const items: Item[] = JSON.parse(raw);
+    const statusLabels = JSON.parse(aside.dataset.statusLabels ?? "{}");
+    const lang = document.documentElement.lang === "pl" ? "pl" : "en";
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const field = (k: string) => aside.querySelector<HTMLElement>(`[data-d="${k}"]`)!;
+    const text = (k: string, v: string) => (field(k).textContent = v);
+
+    addEventListener("project:select", (e) => {
+      const slug = (e as CustomEvent<{ slug: string }>).detail?.slug;
+      const i = items.findIndex((it) => it.slug === slug);
+      if (i < 0 || slug === aside.dataset.selected) return;
+      const p = items[i];
+      aside.dataset.selected = slug;
+      text("count", `${pad(i + 1)} / ${pad(items.length)}`);
+      text("cluster", CLUSTERS[p.cluster].label[lang]);
+      text("xy", `x ${(p.x / MAP_W).toFixed(2)} · y ${(p.y / MAP_H).toFixed(2)}`);
+      text("title", p.title);
+      field("title").setAttribute("href", p.href);
+      field("star").hidden = !p.flagship;
+      text("pitch", p.pitch);
+      field("pitch").hidden = !p.pitch;
+      text("stack", p.stack.join(" · ") || "—");
+      text("year", p.year == null ? "—" : String(p.year));
+      text("mark", MARK[p.status]);
+      text("status", statusLabels[p.status] ?? p.status);
+      const open = field("open");
+      open.setAttribute("href", p.href);
+      aside.querySelectorAll(".actions [data-action]").forEach((el) => el.remove());
+      for (const k of ["live", "code"] as const) {
+        const url = p[k];
+        const tpl = aside.querySelector<HTMLTemplateElement>(`template[data-tpl="${k}"]`);
+        if (!url || !tpl) continue;
+        const a = tpl.content.firstElementChild!.cloneNode(true) as HTMLAnchorElement;
+        a.setAttribute("href", url);
+        open.before(a);
+      }
+    });
+  }
+</script>
 
 <style>
   .detail {

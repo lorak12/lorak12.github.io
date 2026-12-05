@@ -7,8 +7,9 @@ import StaticMap from "../../components/StaticMap.astro";
 import DetailPanel from "../../components/DetailPanel.astro";
 import ProjectList from "../../components/ProjectList.astro";
 import EmptyState from "../../components/EmptyState.astro";
+import LatentMap from "../../islands/LatentMap";
 import { LANGS, projectsSegment, type Lang } from "../../lib/lang";
-import { placeProjects } from "../../lib/layout";
+import { MAP_H, MAP_W, placeProjects } from "../../lib/layout";
 import { getProjects } from "../../lib/data";
 import { pickText } from "../../lib/projects";
 import { t } from "../../i18n/t";
@@ -38,7 +39,8 @@ const selectedIndex = Math.max(0, items.findIndex((it) => it.project.flagship));
 const selected = items[selectedIndex];
 const clusterCount = new Set(projects.map((p) => p.cluster)).size;
 
-// Serialised once for the islands (map, palette); `<` escaped so it can't close the tag.
+// Serialised once for the islands (map, palette) and the detail panel's client update;
+// `<` escaped so it can't close the tag.
 const data = items.map(({ project: p, href, pitch, x, y }) => ({
   slug: p.slug,
   title: p.title,
@@ -50,6 +52,9 @@ const data = items.map(({ project: p, href, pitch, x, y }) => ({
   code: p.code,
   href,
   flagship: p.flagship,
+  stack: p.stack,
+  year: p.year,
+  status: p.status,
 }));
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
 const title = `${OWNER.name} — ${OWNER.role[lang]}`;
@@ -83,19 +88,27 @@ const title = `${OWNER.name} — ${OWNER.role[lang]}`;
             </div>
           </div>
           <div class="stage">
-            <div id="map-root">
-              <StaticMap
+            <div id="map-root" style={`--map-ratio: ${MAP_W} / ${MAP_H}`}>
+              <LatentMap
+                client:visible
                 lang={lang}
-                selected={selected.project.slug}
-                dots={items.map((it) => ({
-                  slug: it.project.slug,
-                  cluster: it.project.cluster,
-                  x: it.x,
-                  y: it.y,
-                  title: it.project.title,
-                  flagship: it.project.flagship,
-                }))}
-              />
+                label={t(lang, "map.label")}
+                hint={t(lang, "map.hint")}
+                position={t(lang, "map.position")}
+              >
+                <StaticMap
+                  lang={lang}
+                  selected={selected.project.slug}
+                  dots={items.map((it) => ({
+                    slug: it.project.slug,
+                    cluster: it.project.cluster,
+                    x: it.x,
+                    y: it.y,
+                    title: it.project.title,
+                    flagship: it.project.flagship,
+                  }))}
+                />
+              </LatentMap>
               <p class="caption" aria-hidden="true">{t(lang, "explore.caption")}</p>
             </div>
             <DetailPanel lang={lang} index={selectedIndex} total={items.length} {...selected} />
@@ -111,11 +124,18 @@ const title = `${OWNER.name} — ${OWNER.role[lang]}`;
 </Base>
 
 <script is:inline>
-  // Mirrors the CSS default (list < 768px, map otherwise) into data-view and wires the toggle.
+  // Mirrors the CSS default (list < 768px, map otherwise) into data-view, keeps following the
+  // breakpoint until the user picks a view with the toggle, and wires the toggle.
   (() => {
     const e = document.getElementById("explore");
     if (!e) return;
-    e.dataset.view = matchMedia("(min-width: 768px)").matches ? "map" : "list";
+    const mq = matchMedia("(min-width: 768px)");
+    let picked = false;
+    const follow = () => {
+      if (!picked) e.dataset.view = mq.matches ? "map" : "list";
+    };
+    follow();
+    mq.addEventListener("change", follow);
     const g = e.querySelector("[data-view-toggle]");
     const sync = () =>
       g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewSet === e.dataset.view)));
@@ -124,7 +144,9 @@ const title = `${OWNER.name} — ${OWNER.role[lang]}`;
     new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ["data-view"] });
     g.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-view-set]");
-      if (b) e.dataset.view = b.dataset.viewSet;
+      if (!b) return;
+      picked = true;
+      e.dataset.view = b.dataset.viewSet;
     });
   })();
 </script>
@@ -198,7 +220,7 @@ const title = `${OWNER.name} — ${OWNER.role[lang]}`;
   #map-root {
     position: relative;
     min-width: 0;
-    aspect-ratio: 1000 / 600;
+    aspect-ratio: var(--map-ratio);
     border: 1px solid var(--line);
   }
   @media (min-width: 1024px) {

@@ -39,5 +39,7 @@
   "status.live": "działa",
   "status.wip": "w trakcie",
   "status.archived": "zarchiwizowany",
-  "footer.built": "Statyczny build"
+  "footer.built": "Statyczny build",
+  "map.hint": "Strzałki przenoszą między projektami, Enter otwiera wybrany.",
+  "map.position": "{n} z {total}"
 }

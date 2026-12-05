@@ -31,8 +31,11 @@ export interface PlacedProject {
   y: number;
 }
 
-const W = 1000;
-const H = 600;
+/** Map coordinate space (SVG viewBox) shared by the layout, static map, island and detail panel. */
+export const MAP_W = 1000;
+export const MAP_H = 600;
+const W = MAP_W;
+const H = MAP_H;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** FNV-1a 32-bit. */
@@ -73,4 +76,31 @@ export function placeProjects(
     }
   }
   return out;
+}
+
+/** Crosshair grid positions drawn behind the map. */
+export const GRID = { xs: [100, 200, 300, 400, 500, 600, 700, 800, 900], ys: [100, 200, 300, 400, 500] };
+
+export interface ClusterRing {
+  id: ClusterId;
+  ax: number;
+  ay: number;
+  r: number;
+  n: number;
+}
+
+/** One ring per non-empty cluster, around its anchor, wide enough to enclose every member. */
+export function clusterRings(dots: { cluster: ClusterId; x: number; y: number }[]): ClusterRing[] {
+  return CLUSTER_ORDER.map((id) => {
+    const [ax, ay] = CLUSTERS[id].anchor;
+    const members = dots.filter((d) => d.cluster === id);
+    const reach = Math.max(0, ...members.map((d) => Math.hypot(d.x - ax, d.y - ay)));
+    return { id, ax, ay, r: Math.max(56, reach + 34), n: members.length };
+  }).filter((c) => c.n > 0);
+}
+
+/** Label card beside a dot (top-left corner + width); flips side near the right/bottom edge. */
+export function labelCard(x: number, y: number, title: string): { x: number; y: number; w: number } {
+  const w = Math.max(120, title.length * 11 + 60);
+  return { x: x > W - 260 ? x - 22 - w : x + 22, y: y > H - 90 ? y - 46 : y + 10, w };
 }

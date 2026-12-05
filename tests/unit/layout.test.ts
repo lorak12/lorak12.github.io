@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLUSTERS, clusterFor, placeProjects, type ClusterId } from "../../src/lib/layout";
+import { CLUSTERS, MAP_H, MAP_W, clusterFor, clusterRings, labelCard, placeProjects, type ClusterId } from "../../src/lib/layout";
 
 describe("clusterFor", () => {
   it("maps topics to clusters", () => {
@@ -68,5 +68,25 @@ describe("placeProjects", () => {
             expect(Math.hypot(out[i].x - out[j].x, out[i].y - out[j].y), slugs.join(",")).toBeGreaterThanOrEqual(18);
       }
     });
+  });
+});
+
+describe("map geometry", () => {
+  it("exports the map bounds", () => {
+    expect([MAP_W, MAP_H]).toEqual([1000, 600]);
+  });
+  it("draws one ring per non-empty cluster enclosing its members", () => {
+    const [ax, ay] = CLUSTERS.games.anchor;
+    const rings = clusterRings([
+      { cluster: "games", x: ax + 100, y: ay },
+      { cluster: "games", x: ax, y: ay },
+    ]);
+    expect(rings).toEqual([{ id: "games", ax, ay, r: 134, n: 2 }]);
+    expect(clusterRings([{ cluster: "web", x: 300, y: 470 }])[0].r).toBe(56);
+  });
+  it("places the label card right/below, flipping near the edges", () => {
+    expect(labelCard(100, 100, "abc")).toEqual({ x: 122, y: 110, w: 120 });
+    const flipped = labelCard(900, 550, "abc");
+    expect(flipped).toEqual({ x: 900 - 22 - 120, y: 504, w: 120 });
   });
 });

@@ -39,5 +39,7 @@
   "status.live": "live",
   "status.wip": "in progress",
   "status.archived": "archived",
-  "footer.built": "Static build"
+  "footer.built": "Static build",
+  "map.hint": "Arrow keys move between projects, Enter opens the selected one.",
+  "map.position": "{n} of {total}"
 }
