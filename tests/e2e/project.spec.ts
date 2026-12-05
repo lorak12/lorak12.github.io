@@ -16,14 +16,15 @@ async function order(page: Page): Promise<Item[]> {
 test.use({ viewport: { width: 1280, height: 800 } });
 
 test.describe("project page", () => {
-  test("leads with title, Live and Code", async ({ page }) => {
+  test("leads with title and Code; Live is omitted while the demo is hidden", async ({ page }) => {
     await page.goto("/en/projects/quizly/");
     await expect(page.getByRole("heading", { level: 1, name: "Quizly", exact: true })).toBeVisible();
-    const live = page.locator("main a[data-action='live']");
-    await expect(live).toHaveAttribute("href", /^https:\/\/quizly-pi\.vercel\.app\/?$/);
-    await expect(live).toHaveAttribute("target", "_blank");
-    await expect(page.locator("main a[data-action='code']")).toHaveAttribute("href", "https://github.com/lorak12/quizly");
-    await expect(live).toBeInViewport({ ratio: 1 });
+    // projects.yaml sets `live: false` for quizly, overriding the repo homepage.
+    await expect(page.locator("main a[data-action='live']")).toHaveCount(0);
+    const code = page.locator("main a[data-action='code']");
+    await expect(code).toHaveAttribute("href", "https://github.com/lorak12/quizly");
+    await expect(code).toHaveAttribute("target", "_blank");
+    await expect(code).toBeInViewport({ ratio: 1 });
   });
 
   test("hreflang alternates map to the localised slug segment", async ({ page }) => {
@@ -63,15 +64,14 @@ test.describe("project page", () => {
   });
 
   test("story sections fall back to the GitHub description when no long-form text exists", async ({ page }) => {
-    await page.goto("/en/projects/rvc-voice-kit/");
+    await page.goto("/en/projects/dotfiles/");
     await expect(page.locator("main")).not.toContainText("Why I built it");
-    await expect(page.locator("main")).toContainText("One-script installer: train your own RVC voice");
+    await expect(page.locator("main")).toContainText("Purple one-line Starship prompt");
   });
 
   test("Polish page shows Polish labels and links within /pl/", async ({ page }) => {
     await page.goto("/pl/projekty/quizly/");
     await expect(page.locator("html")).toHaveAttribute("lang", "pl");
-    await expect(page.locator("main a[data-action='live']")).toContainText("Na żywo");
     await expect(page.locator("main a[data-action='code']")).toContainText("Kod");
     await expect(page.locator("a[rel='prev']")).toContainText("Poprzedni");
     await expect(page.locator("a[rel='next']")).toContainText("Następny");
@@ -79,11 +79,16 @@ test.describe("project page", () => {
   });
 
   test("l opens the live site from a project page", async ({ page }) => {
-    await page.goto("/en/projects/quizly/");
+    const withLive = (await order(page)).find((p) => (p as Item & { live: string | null }).live) as
+      | (Item & { live: string })
+      | undefined;
+    test.skip(!withLive, "no project currently has a live link");
+    if (!withLive) return;
+    await page.goto(`/en/projects/${withLive.slug}/`);
     await expect(page.locator(`astro-island[component-url*="CommandPalette"]:not([ssr])`)).toHaveCount(1);
     const live = page.waitForEvent("popup");
     await page.keyboard.press("l");
-    expect((await live).url()).toContain("quizly-pi.vercel.app");
+    expect((await live).url()).toContain(new URL(withLive.live).host);
   });
 });
 

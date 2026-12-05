@@ -1,5 +1,5 @@
 {
-  "hero.title": "Every project I've built, plotted by what it's about.",
+  "hero.title": "Software that listens, thinks and plays — every project I've built, mapped.",
   "hero.open": "Open the map",
   "cta.cv": "Download CV",
   "cta.email": "Email me",
@@ -20,8 +20,8 @@
   "empty.projects": "No projects to show yet.",
   "notfound.title": "Page not found",
   "lang.switch": "Przełącz na polski",
-  "hero.titleEm": "about",
-  "hero.status": "open to work",
+  "hero.titleEm": "mapped",
+  "hero.status": "open to work · remote / Warsaw",
   "nav.home": "Home",
   "nav.skip": "Skip to content",
   "explore.title": "Latent space",
@@ -78,6 +78,6 @@
   "list.count.many": "{n} projects",
   "list.count.other": "{n} projects",
   "about.title": "About",
-  "about.body": "TODO(owner): I build web apps, voice and LLM tooling and game mods, mostly in TypeScript, Python and Java. Most of what is plotted above is something I wanted to use myself. Replace this with two or three sentences in your own words.",
+  "about.body": "I'm a first-year Applied Computer Science student at Warsaw University of Technology and a member of its Google Developer Group. I build the tools I want to use myself: an AI voice assistant for Windows, a modular RPG engine for Minecraft servers, a one-script voice-cloning kit, and web apps in React and Next.js. I pick up new stacks fast, work well remotely, speak English at C1, and I'm looking for a part-time remote role that fits around my studies.",
   "sheet.close": "Close"
 }

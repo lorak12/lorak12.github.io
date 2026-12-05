@@ -109,7 +109,7 @@ test.describe("mobile detail sheet", () => {
     const link = page.locator('li[data-project="quizly"] a.title');
     await link.click();
     const sheet = page.locator("dialog[data-sheet]");
-    await expect(sheet.locator('[data-action="live"]')).toHaveCount(1);
+    await expect(sheet.locator('[data-action="code"]')).toHaveCount(1);
     await sheet.getByRole("button", { name: "Close" }).click();
     await expect(sheet).toBeHidden();
     await expect(link).toBeFocused();

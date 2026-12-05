@@ -15,7 +15,8 @@ export interface CurationEntry {
   learned?: LocalText;
   cluster?: ClusterId;
   pos?: [number, number];
-  live?: string;
+  /** `false` hides the repo homepage / Pages link (e.g. a demo that is down). */
+  live?: string | false;
   code?: string | false;
   hidden?: boolean;
   /** Not a GitHub repo: becomes a project from curation alone. Other unmatched keys are skipped. */
@@ -54,8 +55,9 @@ export function pickText(t: LocalText, lang: Lang, fallback: string): string {
   return t[lang] || t.en || fallback;
 }
 
-/** Live link order: curation `live` > repo homepage > GitHub Pages > none. */
+/** Live link order: curation `live` (`false` = none) > repo homepage > GitHub Pages > none. */
 export function resolveLive(repo: Repo | null, entry: CurationEntry, user: string): string | null {
+  if (entry.live === false) return null;
   if (entry.live) return entry.live;
   if (!repo) return null;
   if (repo.homepage) return repo.homepage;

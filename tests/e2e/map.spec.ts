@@ -79,14 +79,14 @@ test.describe("latent map", () => {
     const { listbox, data } = await openMap(page);
     const full = data as FullItem[];
     const first = full.find((p) => p.flagship)!;
-    const same = (a: FullItem, b: FullItem) =>
-      a.stack.join() === b.stack.join() || a.year === b.year || a.status === b.status;
-    // A non-flagship with code but no live link, differing from the first flagship in every fact.
-    const target = full.find((p) => !p.live && p.code && !p.flagship && !same(p, first))!;
-    expect(target, "fixture: non-flagship without live and with distinct facts").toBeTruthy();
-    const emptyPitch = full.find((p) => !p.pitch)!;
-    expect(emptyPitch, "fixture: project with an empty pitch").toBeTruthy();
-    expect(first.live, "fixture: first flagship has a live link").toBeTruthy();
+    // A non-flagship with code but no live link (star hidden, Live omitted)...
+    const target = full.find((p) => !p.live && p.code && !p.flagship && p.stack.join() !== first.stack.join())!;
+    expect(target, "fixture: non-flagship without live and with a different stack").toBeTruthy();
+    // ...and a project whose year and status both differ from the first, so stale facts would show.
+    const distinct = full.find((p) => p.year !== first.year && p.status !== first.status)!;
+    expect(distinct, "fixture: project with a different year and status").toBeTruthy();
+    // Every curated project may have a pitch; the empty-pitch path is then only exercised when one lacks it.
+    const emptyPitch = full.find((p) => !p.pitch);
 
     const detail = page.locator("aside#detail");
     const select = (slug: string) =>
@@ -121,9 +121,13 @@ test.describe("latent map", () => {
     await expectFields(first); // server render
     await select(target.slug);
     await expectFields(target);
-    await select(emptyPitch.slug);
-    await expectFields(emptyPitch);
-    await select(first.slug); // back: Live, star and pitch come back
+    await select(distinct.slug);
+    await expectFields(distinct);
+    if (emptyPitch) {
+      await select(emptyPitch.slug);
+      await expectFields(emptyPitch);
+    }
+    await select(first.slug); // back: star and pitch come back
     await expectFields(first);
   });
 

@@ -26,6 +26,10 @@ describe("resolveLive", () => {
     expect(resolveLive(null, { live: "https://c.d" }, "lorak12")).toBe("https://c.d");
     expect(resolveLive(null, {}, "lorak12")).toBeNull();
   });
+
+  it("live: false hides the homepage and Pages links", () => {
+    expect(resolveLive(repo({ homepage: "https://quizly-pi.vercel.app", hasPages: true }), { live: false }, "lorak12")).toBeNull();
+  });
 });
 
 describe("mergeProjects", () => {

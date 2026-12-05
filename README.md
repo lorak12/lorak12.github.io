@@ -202,15 +202,15 @@ Pages** and click **Enable workflow**, or simply push any commit to `main`.
 Measured on `/en/` (mobile profile): Lighthouse performance, accessibility, best practices and SEO all
 1.00; home page JS about 12 KB gzipped (budget 40 KB).
 
-## TODO(owner) items
+## Owner to-dos
 
-Placeholder content to replace before sharing the site:
+Content is filled in. What is left needs the owner's accounts:
 
-- `site.config.mjs`: display name, role wording (EN/PL), real contact email (currently `hello@example.com`),
-  CV file names.
-- `public/cv/`: add `karol-cv-en.pdf` and `karol-cv-pl.pdf` (see `public/cv/README.txt`).
-- `src/content/projects.yaml`: real EN/PL pitches for `quizly`, `rvc-voice-kit` and `kite-mc-client`.
-- `src/i18n/t.ts` / `src/i18n/en.json` / `pl.json`: confirm the `hero.title` wording and other copy,
-  and write the About section (`about.body`, en + pl).
-
-Find them all with `grep -rn "TODO(owner)" --exclude-dir=node_modules --exclude-dir=dist .`.
+- **Quizly demo**: the Vercel deployment returns 500 because its 2024 Clerk keys and Postgres database
+  are no longer valid. Create new Clerk keys and a database, set them in the Vercel project, redeploy,
+  then delete `live: false` from `quizly` in `src/content/projects.yaml` so the Live link comes back.
+  The e2e tests that need a live link skip themselves until some project has one.
+- **Screenshots**: add `screenshot:` paths (images under `public/`) to projects in `projects.yaml`;
+  without one a placeholder is drawn.
+- **Tag repos**: add the `portfolio` topic to each repo on GitHub so the build stops using cached data.
+- **Custom domain** (optional): see "Switching to a custom domain" above.

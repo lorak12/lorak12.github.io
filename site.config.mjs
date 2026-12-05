@@ -4,12 +4,9 @@ export const GITHUB_USER = "lorak12";
 export const TOPIC = "portfolio";
 
 export const OWNER = {
-  // TODO(owner): confirm display name
-  name: "Karol",
-  // TODO(owner): confirm role wording
-  role: { en: "Software engineer", pl: "Programista" },
-  // TODO(owner): replace with a real contact address (placeholder on purpose)
-  email: "hello@example.com",
-  // TODO(owner): drop the real CV PDFs into public/cv/ with these names
+  name: "Karol Stróż",
+  role: { en: "Software Engineer", pl: "Programista" },
+  email: "karolstroz34@gmail.com",
+  linkedin: "https://www.linkedin.com/in/karol-str%C3%B3%C5%BC-483770454/",
   cvPath: { en: "/cv/karol-cv-en.pdf", pl: "/cv/karol-cv-pl.pdf" },
 };

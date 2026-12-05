@@ -1,31 +1,103 @@
 # Curation layered on top of GitHub data. Keys are repo names; non-repo entries need `standalone: true`.
-# TODO(owner): replace every placeholder pitch below with real copy (en + pl).
+# Field reference: README.md → "projects.yaml fields".
+
+Valmora:
+  title: Valmora
+  cluster: games
+  flagship: true
+  order: 1
+  stack: [Java 21, Paper API, Gradle, SQLite / MySQL, Next.js]
+  year: 2026
+  status: wip
+  pitch:
+    en: "A modular RPG engine for Minecraft servers: items, mobs, skills, quests, economy and scripting as hot-reloadable modules behind one shared API."
+    pl: "Modułowy silnik RPG dla serwerów Minecraft: przedmioty, moby, umiejętności, questy, ekonomia i skrypty jako moduły przeładowywane na żywo, połączone wspólnym API."
+  why:
+    en: "My earlier MMORPG plugin worked, but every new feature meant editing a central manager and restarting the server. Valmora is the rebuild: each game system is an independent module, so content can be changed and reloaded on a running server."
+    pl: "Mój wcześniejszy plugin MMORPG działał, ale każda nowa funkcja wymagała zmian w centralnym menedżerze i restartu serwera. Valmora to przebudowa: każdy system gry jest osobnym modułem, więc treści można zmieniać i przeładowywać na działającym serwerze."
+  how:
+    en: "Java 21 on the Paper 1.21 API, built with Gradle into a single shaded jar. All game content lives in YAML and is validated on load into structured diagnostics — file, key path and a “did you mean” hint — instead of failing silently. Data is stored in SQLite by default or MySQL for multi-server networks (HikariCP), and NPC dialogue uses PacketEvents. A Next.js documentation site is generated from the code’s own reference."
+    pl: "Java 21 na API Paper 1.21, budowane Gradle do jednego pliku jar. Cała zawartość gry jest w plikach YAML i przy wczytywaniu przechodzi walidację, która zwraca czytelne diagnostyki — plik, ścieżkę klucza i podpowiedź „czy chodziło o…” — zamiast cichych błędów. Dane trafiają domyślnie do SQLite, a w sieciach wielu serwerów do MySQL (HikariCP); dialogi NPC obsługuje PacketEvents. Dokumentacja w Next.js generuje się z referencji w kodzie."
+  learned:
+    en: "Drawing module boundaries and designing an API other modules depend on; making failure readable, because a typo in a config file should produce a precise message, not an empty item; and writing tests that validate configuration without starting a game server."
+    pl: "Wyznaczanie granic modułów i projektowanie API, od którego zależą inne moduły; czytelne błędy, bo literówka w konfiguracji powinna dać precyzyjny komunikat, a nie pusty przedmiot; oraz testy, które sprawdzają konfigurację bez uruchamiania serwera gry."
+
 quizly:
   title: Quizly
   cluster: web
   flagship: true
-  order: 1
+  order: 2
+  # Live demo is down (expired Clerk keys / database) — hide the Live link until it is redeployed.
+  live: false
+  stack: [Next.js 14, TypeScript, Prisma, PostgreSQL, Clerk, Tailwind]
+  year: 2024
+  status: archived
   pitch:
-    en: "TODO(owner): quiz web app, write the real pitch."
-    pl: "TODO(owner): aplikacja webowa z quizami, napisz właściwy opis."
+    en: "A full-stack quiz platform: browse quizzes by difficulty, answer them, leave feedback — with an admin dashboard to create and edit everything."
+    pl: "Aplikacja full-stack z quizami: przeglądanie quizów według poziomu trudności, rozwiązywanie i zostawianie opinii — z panelem administratora do tworzenia i edycji wszystkiego."
+  why:
+    en: "My first full-stack app. I wanted to go past tutorials and build something with real accounts, a real database and a separate admin side, then deploy it."
+    pl: "Moja pierwsza aplikacja full-stack. Chciałem wyjść poza tutoriale i zbudować coś z prawdziwymi kontami, prawdziwą bazą danych i osobnym panelem administratora, a potem to wdrożyć."
+  how:
+    en: "Next.js 14 App Router with server actions, Prisma on a PostgreSQL database (quizzes → questions → answers, plus user opinions), Clerk for sign-in and admin-only routes enforced in middleware, an admin dashboard built on TanStack Table with Radix/shadcn components and Tailwind, deployed on Vercel."
+    pl: "Next.js 14 (App Router) z server actions, Prisma i baza PostgreSQL (quizy → pytania → odpowiedzi oraz opinie użytkowników), Clerk do logowania i tras tylko dla administratora pilnowanych w middleware, panel administratora na TanStack Table z komponentami Radix/shadcn i Tailwind, wdrożenie na Vercel."
+  learned:
+    en: "Relational data modelling with Prisma, protecting routes by role with middleware, building CRUD tables and forms with validation (react-hook-form + Zod), and how much of a deployed app depends on third-party keys staying valid."
+    pl: "Modelowanie relacyjnych danych w Prismie, zabezpieczanie tras według ról w middleware, tabele CRUD i formularze z walidacją (react-hook-form + Zod) oraz to, jak bardzo wdrożona aplikacja zależy od tego, czy klucze zewnętrznych usług pozostają ważne."
+
 rvc-voice-kit:
+  title: RVC Voice Kit
   cluster: llm
   flagship: true
-  order: 2
-  pitch:
-    en: "TODO(owner): one-script installer to train an RVC voice and use it live in a browser voice changer."
-    pl: "TODO(owner): instalator jednym skryptem do trenowania głosu RVC i używania go na żywo w przeglądarce."
-kite-mc-client:
-  cluster: games
-  flagship: true
   order: 3
+  stack: [Python, PowerShell, Bash, TypeScript, RVC / Applio, CUDA]
+  year: 2026
+  status: live
   pitch:
-    en: "TODO(owner): custom Minecraft launcher and in-game client, early development."
-    pl: "TODO(owner): własny launcher i klient Minecraft, wczesna faza rozwoju."
-# Cluster overrides for seeded repos without topics (kira stays unset -> other).
+    en: "Train your own AI voice and use it live as a voice changer — Applio training plus a real-time browser voice changer, installed with one script on Windows, Linux or a cloud GPU."
+    pl: "Wytrenuj własny głos AI i używaj go na żywo jako zmieniacza głosu — trening w Applio i zmieniacz głosu w przeglądarce w czasie rzeczywistym, instalowane jednym skryptem na Windows, Linuksie lub chmurowym GPU."
+  why:
+    en: "Setting up RVC training and a real-time voice changer meant hours of mismatched Python versions, CUDA errors and manual patches. I wanted one command that gets anyone from a clean machine to a working voice — and output that sounds like a real microphone, not a clean model."
+    pl: "Konfiguracja treningu RVC i zmieniacza głosu na żywo oznaczała godziny walki z wersjami Pythona, błędami CUDA i ręcznymi poprawkami. Chciałem jednej komendy, która prowadzi od czystego komputera do działającego głosu — i dźwięku, który brzmi jak prawdziwy mikrofon, a nie czysty model."
+  how:
+    en: "Install scripts (Batch/PowerShell and Bash) pin tested versions of Applio and the voice changer, build isolated Python environments with uv and apply the kit’s patches. On top of the voice changer I added a Voice FX panel (humanize, EQ, drive, lo-fi, compressor, room, noise, network drop-outs, presets), live CHUNK/EXTRA tuning, and GPU fixes for ONNX stream races and NaN pitch with a CPU fallback. Training scripts build a dataset, clean it, train unattended and export ready-to-use models."
+    pl: "Skrypty instalacyjne (Batch/PowerShell i Bash) przypinają sprawdzone wersje Applio i zmieniacza głosu, tworzą izolowane środowiska Pythona przez uv i nakładają poprawki z zestawu. Do zmieniacza dodałem panel Voice FX (humanizacja, EQ, przester, lo-fi, kompresor, pogłos, szumy, zrywanie sieci, presety), zmianę CHUNK/EXTRA na żywo oraz poprawki GPU dla wyścigów strumieni ONNX i pitchu NaN z przejściem na CPU. Skrypty treningowe budują zbiór danych, czyszczą go, trenują bez nadzoru i eksportują gotowe modele."
+  learned:
+    en: "Making installs reproducible across Windows, Linux and rented GPUs; debugging CUDA and ONNX issues in someone else’s codebase and patching them cleanly; and real-time audio DSP that runs fast enough to sit inside a live voice pipeline."
+    pl: "Powtarzalne instalacje na Windows, Linuksie i wynajmowanych GPU; debugowanie problemów CUDA i ONNX w cudzym kodzie i czyste ich łatanie; oraz przetwarzanie dźwięku w czasie rzeczywistym na tyle szybkie, by działało w potoku głosu na żywo."
+
+kira:
+  title: Kira
+  cluster: llm
+  stack: [Electron, TypeScript, React, Python, OpenRouter LLMs, Whisper]
+  year: 2026
+  status: wip
+  pitch:
+    en: "An AI voice assistant for Windows: wake word, speech recognition, LLM-generated replies spoken back, and tools that control the computer."
+    pl: "Asystent głosowy z AI dla Windows: słowo wybudzające, rozpoznawanie mowy, odpowiedzi generowane przez LLM czytane na głos i narzędzia sterujące komputerem."
+  how:
+    en: "An Electron overlay app with a Python sidecar for audio: wake-word detection, speech-to-text, LLM replies via OpenRouter split into sentences and streamed to text-to-speech, plus long-term memory, Google account integration over OAuth, background tasks with confirmation before risky actions, and global hotkeys. I wrote small benchmarks to compare STT and TTS providers on accuracy (word error rate) and latency before choosing them."
+    pl: "Aplikacja-nakładka w Electronie z pomocniczym procesem w Pythonie do obsługi dźwięku: wykrywanie słowa wybudzającego, zamiana mowy na tekst, odpowiedzi LLM przez OpenRouter dzielone na zdania i przesyłane strumieniowo do syntezy mowy, a także pamięć długoterminowa, integracja z kontem Google przez OAuth, zadania w tle z potwierdzeniem przed ryzykownymi akcjami i globalne skróty klawiszowe. Przed wyborem dostawców STT i TTS napisałem benchmarki porównujące dokładność (WER) i opóźnienie."
+
+kite-mc-client:
+  title: Kite
+  cluster: games
+  stack: [Java]
+  pitch:
+    en: "A custom Minecraft launcher and in-game client — early development, about 70% complete."
+    pl: "Własny launcher i klient do Minecrafta — wczesna faza rozwoju, gotowy w około 70%."
+
 mmorpg-plugin:
+  title: MMORPG Plugin
   cluster: games
-Valmora:
-  cluster: games
+  stack: [Java 21, Paper API, Gradle]
+  pitch:
+    en: "An MMORPG-style Minecraft plugin: custom items with stats and rarities, enchantments, combat formulas, slayer quests, crafting, a bank and an economy — all data-driven from YAML."
+    pl: "Plugin do Minecrafta w stylu MMORPG: własne przedmioty ze statystykami i rzadkością, zaklęcia, formuły walki, questy typu slayer, crafting, bank i ekonomia — wszystko sterowane danymi z plików YAML."
+
 dotfiles:
+  title: Starship Dotfiles
   cluster: tools
+  pitch:
+    en: "A one-line purple Starship prompt for Windows PowerShell and Linux / WSL / macOS (zsh and bash), with one-line installers."
+    pl: "Jednolinijkowy, fioletowy prompt Starship dla PowerShella w Windows oraz Linuksa / WSL / macOS (zsh i bash), z instalatorami jedną komendą."

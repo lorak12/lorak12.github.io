@@ -19,6 +19,7 @@ const year = built.slice(0, 4);
   <ul class="links">
     <li><a href={`mailto:${OWNER.email}`}>{OWNER.email}</a></li>
     <li><a href={`https://github.com/${GITHUB_USER}`}>github.com/{GITHUB_USER}</a></li>
+    <li><a href={OWNER.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a></li>
     <li><a href={OWNER.cvPath[lang]} download>{t(lang, "cta.cv")} <span aria-hidden="true">↓</span></a></li>
   </ul>
   <p class="muted build">© {year} · {t(lang, "footer.built")} {built}</p>

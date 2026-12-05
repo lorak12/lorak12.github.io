@@ -24,6 +24,7 @@ const github = `https://github.com/${GITHUB_USER}`;
     <li><a href={OWNER.cvPath[lang]} download>{t(lang, "cta.cv")} <span aria-hidden="true">↓</span></a></li>
     <li><a href={`mailto:${OWNER.email}`}>{OWNER.email}</a></li>
     <li><a href={github}>{t(lang, "cta.github")} <span aria-hidden="true">↗</span></a></li>
+    <li><a href={OWNER.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a></li>
   </ul>
   {Astro.slots.has("aside") && <div class="aside"><slot name="aside" /></div>}
 </section>
