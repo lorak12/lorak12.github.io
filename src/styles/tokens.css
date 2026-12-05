@@ -31,6 +31,12 @@
   --radius-0: 0;
   --radius-1: 2px;
 
+  --page-max: 1360px;
+  --page-pad: clamp(16px, 4vw, 40px);
+  --aside-w: clamp(320px, 28vw, 380px);
+  /* Inline padding that keeps full-bleed bars aligned with the centred page column. */
+  --bleed-pad: max(var(--page-pad), calc((100% - var(--page-max)) / 2 + var(--page-pad)));
+
   --dur-1: 120ms;
   --dur-2: 240ms;
 }

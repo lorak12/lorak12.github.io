@@ -1,20 +1,30 @@
 # Curation layered on top of GitHub data. Keys are repo names (or standalone slugs).
 # TODO(owner): replace every placeholder pitch below with real copy (en + pl).
 quizly:
+  cluster: web
   flagship: true
   order: 1
   pitch:
     en: "TODO(owner): quiz web app, write the real pitch."
     pl: "TODO(owner): aplikacja webowa z quizami, napisz właściwy opis."
 rvc-voice-kit:
+  cluster: llm
   flagship: true
   order: 2
   pitch:
     en: "TODO(owner): one-script installer to train an RVC voice and use it live in a browser voice changer."
     pl: "TODO(owner): instalator jednym skryptem do trenowania głosu RVC i używania go na żywo w przeglądarce."
 kite-mc-client:
+  cluster: games
   flagship: true
   order: 3
   pitch:
     en: "TODO(owner): custom Minecraft launcher and in-game client, early development."
     pl: "TODO(owner): własny launcher i klient Minecraft, wczesna faza rozwoju."
+# Cluster overrides for seeded repos without topics (kira stays unset -> other).
+mmorpg-plugin:
+  cluster: games
+Valmora:
+  cluster: games
+dotfiles:
+  cluster: tools

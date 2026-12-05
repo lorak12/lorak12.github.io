@@ -1,0 +1,149 @@
+---
+/**
+ * Server-rendered, non-interactive render of the latent-space map so the first screen is
+ * never empty. Task 5's LatentMap island replaces it inside #map-root.
+ */
+import { CLUSTERS, type ClusterId, type PlacedProject } from "../lib/layout";
+import type { Lang } from "../lib/lang";
+import { t } from "../i18n/t";
+
+interface Props {
+  lang: Lang;
+  dots: (PlacedProject & { title: string; flagship: boolean })[];
+  selected?: string;
+}
+const { lang, dots, selected } = Astro.props;
+const W = 1000;
+const H = 600;
+
+const clusters = (Object.keys(CLUSTERS) as ClusterId[])
+  .map((id) => {
+    const [ax, ay] = CLUSTERS[id].anchor;
+    const members = dots.filter((d) => d.cluster === id);
+    const reach = Math.max(0, ...members.map((d) => Math.hypot(d.x - ax, d.y - ay)));
+    return { id, ax, ay, r: Math.max(56, reach + 34), n: members.length };
+  })
+  .filter((c) => c.n > 0);
+
+const sel = dots.find((d) => d.slug === selected);
+const grid = { xs: [100, 200, 300, 400, 500, 600, 700, 800, 900], ys: [100, 200, 300, 400, 500] };
+// Label card next to the selected dot; flips side near the right/bottom edge.
+const card = sel && {
+  w: Math.max(120, sel.title.length * 11 + 60),
+  left: sel.x > W - 260,
+  up: sel.y > H - 90,
+};
+---
+
+<svg
+  class="map"
+  viewBox={`0 0 ${W} ${H}`}
+  role="img"
+  aria-labelledby="map-title"
+  preserveAspectRatio="xMidYMid meet"
+>
+  <title id="map-title">{t(lang, "map.label")}</title>
+  <g class="grid" aria-hidden="true">
+    {grid.xs.map((x) => grid.ys.map((y) => <path d={`M${x - 4} ${y}h8M${x} ${y - 4}v8`} />))}
+  </g>
+  <g class="clusters">
+    {
+      clusters.map((c) => (
+        <g>
+          <circle class="ring" cx={c.ax} cy={c.ay} r={c.r} />
+          <text class="cluster-label" x={c.ax - c.r * 0.6} y={c.ay - c.r - 12}>
+            {CLUSTERS[c.id].label[lang]} <tspan class="n">· {c.n}</tspan>
+          </text>
+        </g>
+      ))
+    }
+  </g>
+  <g class="dots">
+    {
+      dots.map((d) =>
+        d.slug === selected ? null : (
+          <g>
+            <circle class="dot" cx={d.x} cy={d.y} r="5" />
+            {d.flagship && (
+              <text class="dot-label" x={d.x + 12} y={d.y + 4}>
+                {d.title}
+              </text>
+            )}
+          </g>
+        ),
+      )
+    }
+  </g>
+  {
+    sel && card && (
+      <g class="selected">
+        <circle class="sel-ring" cx={sel.x} cy={sel.y} r="14" />
+        <circle class="sel-dot" cx={sel.x} cy={sel.y} r="6" />
+        <g transform={`translate(${card.left ? sel.x - 22 - card.w : sel.x + 22} ${card.up ? sel.y - 46 : sel.y + 10})`}>
+          <rect class="card" width={card.w} height="36" />
+          <text class="card-text" x="12" y="23">
+            {sel.title}
+            {sel.flagship && <tspan class="card-star"> ★</tspan>}
+          </text>
+        </g>
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .map {
+    display: block;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-mono);
+  }
+  .grid path {
+    stroke: var(--line);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .ring {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .cluster-label {
+    fill: var(--fg-muted);
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .cluster-label .n {
+    fill: var(--fg-muted);
+    opacity: 0.6;
+  }
+  .dot {
+    fill: var(--fg);
+  }
+  .dot-label {
+    fill: var(--fg-muted);
+    font-size: 15px;
+  }
+  .sel-dot {
+    fill: var(--signal);
+  }
+  .sel-ring {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .card {
+    fill: var(--fg);
+  }
+  .card-text {
+    fill: var(--ink-0);
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .card-star {
+    fill: var(--signal);
+  }
+</style>

@@ -1,0 +1,73 @@
+---
+import LangSwitch from "./LangSwitch.astro";
+import { OWNER } from "../../site.config.mjs";
+import { t } from "../i18n/t";
+import type { Lang } from "../lib/lang";
+
+interface Props {
+  lang: Lang;
+  path: string;
+}
+const { lang, path } = Astro.props;
+---
+
+<a class="skip" href="#main">{t(lang, "nav.skip")}</a>
+<header class="site-header">
+  <a class="brand" href={`/${lang}/`} aria-label={`${OWNER.name} — ${t(lang, "nav.home")}`}>
+    <span class="mark" aria-hidden="true"></span>
+    <span>{OWNER.name}</span>
+  </a>
+  <div class="tools">
+    <slot />
+    <LangSwitch lang={lang} path={path} />
+  </div>
+</header>
+
+<style>
+  .skip {
+    position: absolute;
+    left: var(--sp-4);
+    top: -100px;
+    z-index: 10;
+    padding: var(--sp-2) var(--sp-3);
+    background: var(--signal);
+    color: var(--ink-0);
+    font-size: var(--fs-14);
+  }
+  .skip:focus {
+    top: var(--sp-2);
+  }
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    padding: var(--sp-3) var(--bleed-pad);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-14);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    text-decoration: none;
+    min-height: 32px;
+  }
+  .mark {
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--signal);
+    position: relative;
+  }
+  .mark::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    background: var(--signal);
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+</style>

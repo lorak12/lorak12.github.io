@@ -1,16 +1,240 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { LANGS, type Lang } from "../../lib/lang";
+import Hero from "../../components/Hero.astro";
+import Flagships from "../../components/Flagships.astro";
+import SectionLabel from "../../components/SectionLabel.astro";
+import StaticMap from "../../components/StaticMap.astro";
+import DetailPanel from "../../components/DetailPanel.astro";
+import ProjectList from "../../components/ProjectList.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import { LANGS, projectsSegment, type Lang } from "../../lib/lang";
+import { placeProjects } from "../../lib/layout";
+import { getProjects } from "../../lib/data";
+import { pickText } from "../../lib/projects";
 import { t } from "../../i18n/t";
+import { OWNER } from "../../../site.config.mjs";
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
 }
 const lang = Astro.params.lang as Lang;
+
+const projects = await getProjects();
+const placed = new Map(
+  placeProjects(projects.map((p) => ({ slug: p.slug, cluster: p.cluster, pos: p.pos }))).map((d) => [d.slug, d]),
+);
+const items = projects.map((project) => {
+  const { x, y } = placed.get(project.slug)!;
+  return {
+    project,
+    href: `/${lang}/${projectsSegment(lang)}/${project.slug}/`,
+    pitch: pickText(project.pitch, lang, project.description),
+    x,
+    y,
+  };
+});
+const flagships = items.filter((it) => it.project.flagship).slice(0, 4);
+const selectedIndex = Math.max(0, items.findIndex((it) => it.project.flagship));
+const selected = items[selectedIndex];
+const clusterCount = new Set(projects.map((p) => p.cluster)).size;
+
+// Serialised once for the islands (map, palette); `<` escaped so it can't close the tag.
+const data = items.map(({ project: p, href, pitch, x, y }) => ({
+  slug: p.slug,
+  title: p.title,
+  pitch,
+  cluster: p.cluster,
+  x,
+  y,
+  live: p.live,
+  code: p.code,
+  href,
+  flagship: p.flagship,
+}));
+const json = JSON.stringify(data).replace(/</g, "\\u003c");
+const title = `${OWNER.name} — ${OWNER.role[lang]}`;
 ---
 
-<Base lang={lang} title="Karol" description={t(lang, "hero.title")} path={`/${lang}/`}>
-  <main>
-    <h1>{t(lang, "hero.title")}</h1>
+<Base lang={lang} title={title} description={t(lang, "hero.title")} path={`/${lang}/`}>
+  <script type="application/json" id="projects-data" slot="head" set:html={json} />
+  <main id="main" class="page">
+    <Hero lang={lang}>
+      {flagships.length > 0 && <Flagships slot="aside" lang={lang} items={flagships} selected={selected?.project.slug} />}
+    </Hero>
+    {
+      items.length === 0 ? (
+        <EmptyState lang={lang} />
+      ) : (
+        <section id="explore" aria-labelledby="explore-title">
+          <div class="explore-head">
+            <SectionLabel index="01" id="explore-title">
+              {t(lang, "explore.title")}
+              <span slot="meta" class="nk" aria-hidden="true">
+                n = {items.length} · k = {clusterCount}
+              </span>
+            </SectionLabel>
+            <div class="view-toggle" role="group" aria-label={t(lang, "view.label")} data-view-toggle hidden>
+              <button type="button" data-view-set="map">
+                {t(lang, "view.map")}
+              </button>
+              <button type="button" data-view-set="list">
+                {t(lang, "view.list")}
+              </button>
+            </div>
+          </div>
+          <div class="stage">
+            <div id="map-root">
+              <StaticMap
+                lang={lang}
+                selected={selected.project.slug}
+                dots={items.map((it) => ({
+                  slug: it.project.slug,
+                  cluster: it.project.cluster,
+                  x: it.x,
+                  y: it.y,
+                  title: it.project.title,
+                  flagship: it.project.flagship,
+                }))}
+              />
+              <p class="caption" aria-hidden="true">{t(lang, "explore.caption")}</p>
+            </div>
+            <DetailPanel lang={lang} index={selectedIndex} total={items.length} {...selected} />
+          </div>
+          <div class="all">
+            <SectionLabel index="02">{t(lang, "list.title")}</SectionLabel>
+            <ProjectList lang={lang} items={items} />
+          </div>
+        </section>
+      )
+    }
   </main>
 </Base>
+
+<script is:inline>
+  // Mirrors the CSS default (list < 768px, map otherwise) into data-view and wires the toggle.
+  (() => {
+    const e = document.getElementById("explore");
+    if (!e) return;
+    e.dataset.view = matchMedia("(min-width: 768px)").matches ? "map" : "list";
+    const g = e.querySelector("[data-view-toggle]");
+    const sync = () =>
+      g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewSet === e.dataset.view)));
+    sync();
+    g.hidden = false;
+    new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ["data-view"] });
+    g.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-view-set]");
+      if (b) e.dataset.view = b.dataset.viewSet;
+    });
+  })();
+</script>
+
+<style>
+  .page {
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-inline: var(--page-pad);
+  }
+  .explore-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    margin-bottom: var(--sp-3);
+  }
+  .explore-head > :global(.section-label) {
+    flex: 1;
+    min-width: 0;
+  }
+  @media (max-width: 639px) {
+    .nk {
+      display: none;
+    }
+  }
+  .view-toggle {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-1);
+  }
+  .view-toggle[hidden] {
+    display: none;
+  }
+  .view-toggle button {
+    min-height: 28px;
+    padding: 0 var(--sp-3);
+    border: 0;
+    background: none;
+    color: var(--fg-muted);
+    font: inherit;
+    font-size: var(--fs-12);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .view-toggle button + button {
+    border-left: 1px solid var(--line);
+  }
+  .view-toggle button:hover {
+    color: var(--fg);
+  }
+  .view-toggle button[aria-pressed="true"] {
+    color: var(--ink-0);
+    background: var(--fg);
+  }
+
+  /* Default view is CSS-only: list below 768px, map at or above. data-view refines it. */
+  .stage {
+    display: none;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-4);
+  }
+  #explore[data-view="map"] .stage {
+    display: grid;
+  }
+  @media (min-width: 768px) {
+    #explore:not([data-view]) .stage {
+      display: grid;
+    }
+  }
+  #map-root {
+    position: relative;
+    min-width: 0;
+    aspect-ratio: 1000 / 600;
+    border: 1px solid var(--line);
+  }
+  @media (min-width: 1024px) {
+    .stage {
+      grid-template-columns: minmax(0, 1fr) var(--aside-w);
+      grid-template-rows: minmax(0, 1fr);
+      height: clamp(300px, calc(100svh - 400px), 600px);
+    }
+    #map-root {
+      aspect-ratio: auto;
+    }
+  }
+  .caption {
+    position: absolute;
+    left: var(--sp-3);
+    bottom: var(--sp-2);
+    margin: 0;
+    font-size: var(--fs-12);
+    color: var(--fg-muted);
+  }
+  .all {
+    margin-top: var(--sp-12);
+  }
+  /* In list view the list is the explore section itself; its own label would repeat. */
+  #explore[data-view="list"] .all {
+    margin-top: 0;
+  }
+  #explore[data-view="list"] .all > :global(.section-label) {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    #explore:not([data-view]) .all {
+      margin-top: 0;
+    }
+    #explore:not([data-view]) .all > :global(.section-label) {
+      display: none;
+    }
+  }
+</style>

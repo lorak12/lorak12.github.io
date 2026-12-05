@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchRepos, loadRepos, type Repo } from "../../src/lib/github";
 
 const item = {
@@ -47,18 +47,28 @@ describe("fetchRepos", () => {
 });
 
 describe("loadRepos", () => {
-  it("falls back to cache when fetch throws", async () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("falls back to cache when fetch throws and warns with the reason", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const boom = (async () => { throw new Error("offline"); }) as unknown as typeof fetch;
     expect(await loadRepos({ fetchImpl: boom, cache: [cached] })).toEqual({ repos: [cached], source: "cache" });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0].join(" "))).toContain("offline");
   });
 
-  it("falls back to cache on non-2xx", async () => {
+  it("falls back to cache on non-2xx and warns with the status", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const f = (async () => new Response("{}", { status: 403 })) as unknown as typeof fetch;
     expect((await loadRepos({ fetchImpl: f, cache: [cached] })).source).toBe("cache");
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0].join(" "))).toContain("403");
   });
 
-  it("uses cache when API is empty and cache is non-empty", async () => {
+  it("uses cache when API is empty and cache is non-empty, and warns", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(await loadRepos({ fetchImpl: okFetch([]), cache: [cached] })).toEqual({ repos: [cached], source: "cache" });
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it("returns empty api result when cache is empty too", async () => {

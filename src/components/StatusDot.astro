@@ -1,0 +1,23 @@
+---
+/** Availability marker: a solid signal square-dot plus label. No pulse, no glow. */
+---
+
+<span class="status"><span class="dot" aria-hidden="true"></span><slot /></span>
+
+<style>
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 0 3px var(--ink-0), 0 0 0 4px var(--signal);
+    margin-inline: 4px;
+  }
+</style>

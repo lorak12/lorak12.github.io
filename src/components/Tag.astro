@@ -1,0 +1,21 @@
+---
+/** Small mono label in a hairline box (cluster, tech). */
+---
+
+<span class="tag"><slot /></span>
+
+<style>
+  .tag {
+    display: inline-block;
+    padding: 1px var(--sp-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-1);
+    color: var(--fg-muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-12);
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    text-transform: lowercase;
+    white-space: nowrap;
+  }
+</style>

@@ -49,9 +49,14 @@ export async function loadRepos(
 ): Promise<{ repos: Repo[]; source: "api" | "cache" }> {
   try {
     const repos = await fetchRepos(GITHUB_USER, TOPIC, opts);
-    if (repos.length === 0 && opts.cache.length > 0) return { repos: opts.cache, source: "cache" };
+    if (repos.length === 0 && opts.cache.length > 0) {
+      console.warn(`[portfolio] GitHub API returned 0 repos; using ${opts.cache.length} cached repos`);
+      return { repos: opts.cache, source: "cache" };
+    }
     return { repos, source: "api" };
-  } catch {
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    console.warn(`[portfolio] GitHub API unavailable (${reason}); using ${opts.cache.length} cached repos`);
     return { repos: opts.cache, source: "cache" };
   }
 }

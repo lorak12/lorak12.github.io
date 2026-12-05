@@ -1,0 +1,116 @@
+---
+import StatusDot from "./StatusDot.astro";
+import { GITHUB_USER, OWNER } from "../../site.config.mjs";
+import { t } from "../i18n/t";
+import type { Lang } from "../lib/lang";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const title = t(lang, "hero.title");
+const em = t(lang, "hero.titleEm");
+const at = em ? title.lastIndexOf(em) : -1;
+const [before, mid, after] = at >= 0 ? [title.slice(0, at), em, title.slice(at + em.length)] : [title, "", ""];
+const github = `https://github.com/${GITHUB_USER}`;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <p class="crumb" aria-hidden="true">{GITHUB_USER} <span class="slash">/</span> latent-space</p>
+  <h1 id="hero-title">{before}{mid && <em>{mid}</em>}{after}</h1>
+  <ul class="meta">
+    <li class="role">{OWNER.role[lang]}</li>
+    <li><StatusDot>{t(lang, "hero.status")}</StatusDot></li>
+    <li><a href={OWNER.cvPath[lang]} download>{t(lang, "cta.cv")} <span aria-hidden="true">↓</span></a></li>
+    <li><a href={`mailto:${OWNER.email}`}>{OWNER.email}</a></li>
+    <li><a href={github}>{t(lang, "cta.github")} <span aria-hidden="true">↗</span></a></li>
+  </ul>
+  {Astro.slots.has("aside") && <div class="aside"><slot name="aside" /></div>}
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--sp-3);
+    padding-block: var(--sp-8) var(--sp-6);
+  }
+  .aside {
+    margin-top: var(--sp-6);
+  }
+  @media (min-width: 1024px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) var(--aside-w);
+      grid-template-areas: "crumb aside" "title aside" "meta aside";
+      grid-template-rows: auto auto 1fr;
+    }
+    .crumb {
+      grid-area: crumb;
+    }
+    h1 {
+      grid-area: title;
+    }
+    .meta {
+      grid-area: meta;
+      align-self: end;
+    }
+    .aside {
+      grid-area: aside;
+      align-self: end;
+      margin-top: 0;
+    }
+  }
+  .crumb {
+    margin: 0 0 var(--sp-4);
+    font-size: var(--fs-12);
+    letter-spacing: 0.04em;
+    color: var(--fg-muted);
+  }
+  .slash {
+    color: var(--line);
+    margin-inline: var(--sp-1);
+  }
+  h1 {
+    max-width: 21ch;
+    font-size: clamp(var(--fs-44), 5.4vw, var(--fs-64));
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  em {
+    color: var(--signal);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1) var(--sp-5);
+    margin: var(--sp-6) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-14);
+  }
+  .meta li {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+  }
+  @media (min-width: 768px) {
+    .meta {
+      gap: var(--sp-1) 0;
+    }
+    .meta li + li::before {
+      content: "·";
+      color: var(--fg-muted);
+      margin-inline: var(--sp-3);
+    }
+  }
+  .role {
+    color: var(--fg-muted);
+  }
+  @media (max-width: 767px) {
+    h1 {
+      font-size: clamp(36px, 10vw, var(--fs-44));
+    }
+  }
+</style>

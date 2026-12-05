@@ -1,0 +1,60 @@
+---
+import { localizedPath, otherLang, type Lang } from "../lib/lang";
+import { t } from "../i18n/t";
+
+interface Props {
+  lang: Lang;
+  path: string;
+}
+const { lang, path } = Astro.props;
+const other = otherLang(lang);
+// Remember the manual choice so the root redirect respects it next time.
+const remember = `try{localStorage.setItem('lang','${other}')}catch(e){}`;
+---
+
+<a
+  class="lang-switch"
+  href={localizedPath(path, other)}
+  hreflang={other}
+  aria-label={t(lang, "lang.switch")}
+  data-lang-switch
+  onclick={remember}
+>
+  {
+    (["en", "pl"] as const).map((l, i) => (
+      <>
+        {i > 0 && <span class="sep" aria-hidden="true">/</span>}
+        <span class:list={["code", { current: l === lang }]}>{l}</span>
+      </>
+    ))
+  }
+</a>
+
+<style>
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    min-height: 32px;
+    padding: 0 var(--sp-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-1);
+    font-size: var(--fs-12);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--fg-muted);
+  }
+  .lang-switch:hover {
+    border-color: var(--signal);
+  }
+  .current {
+    color: var(--fg);
+  }
+  .lang-switch:hover .code:not(.current) {
+    color: var(--signal);
+  }
+  .sep {
+    color: var(--line);
+  }
+</style>

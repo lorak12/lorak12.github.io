@@ -3,6 +3,8 @@ import "@fontsource/instrument-serif/400.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import "../styles/tokens.css";
 import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
 import { LANGS, localizedPath, type Lang } from "../lib/lang";
 import { SITE_URL } from "../../site.config.mjs";
 
@@ -36,10 +38,11 @@ const canonical = abs(path);
     <meta property="og:locale" content={lang === "pl" ? "pl_PL" : "en_US"} />
     <meta property="og:image" content={abs(`/og-${lang}.png`)} />
     <meta name="twitter:card" content="summary_large_image" />
-    <!-- Task 4: <script type="application/json" id="projects-data"> is emitted here. -->
     <slot name="head" />
   </head>
   <body>
+    <Header lang={lang} path={path} />
     <slot />
+    <Footer lang={lang} />
   </body>
 </html>

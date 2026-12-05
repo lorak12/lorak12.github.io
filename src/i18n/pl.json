@@ -1,6 +1,5 @@
 {
   "hero.title": "Każdy projekt, który zbudowałem, ułożony według tego, o czym jest.",
-  "hero.role": "Programista",
   "hero.open": "Otwórz mapę",
   "cta.cv": "Pobierz CV",
   "cta.email": "Napisz do mnie",
@@ -20,5 +19,25 @@
   "project.next": "Następny",
   "empty.projects": "Brak projektów do wyświetlenia.",
   "notfound.title": "Nie znaleziono strony",
-  "lang.switch": "Switch to English"
+  "lang.switch": "Switch to English",
+  "hero.titleEm": "o czym jest",
+  "hero.status": "otwarty na oferty",
+  "nav.home": "Strona główna",
+  "nav.skip": "Przejdź do treści",
+  "explore.title": "Przestrzeń ukryta",
+  "explore.caption": "Rys. 1 — każdy projekt, ułożony według tematu",
+  "map.label": "Mapa projektów pogrupowanych według tematu",
+  "view.label": "Widok",
+  "detail.selected": "Wybrany",
+  "detail.open": "Otwórz",
+  "detail.stack": "Stos",
+  "detail.year": "Rok",
+  "detail.status": "Status",
+  "list.title": "Wszystkie projekty",
+  "list.project": "Projekt",
+  "list.cluster": "Klaster",
+  "status.live": "działa",
+  "status.wip": "w trakcie",
+  "status.archived": "zarchiwizowany",
+  "footer.built": "Statyczny build"
 }

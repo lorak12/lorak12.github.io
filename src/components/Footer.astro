@@ -1,0 +1,74 @@
+---
+import { GITHUB_USER, OWNER } from "../../site.config.mjs";
+import { t } from "../i18n/t";
+import type { Lang } from "../lib/lang";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const built = new Date().toISOString().slice(0, 10);
+const year = built.slice(0, 4);
+---
+
+<footer class="site-footer">
+  <p class="sig">
+    <span class="name">{OWNER.name}</span>
+    <span class="muted">{OWNER.role[lang]}</span>
+  </p>
+  <ul class="links">
+    <li><a href={`mailto:${OWNER.email}`}>{OWNER.email}</a></li>
+    <li><a href={`https://github.com/${GITHUB_USER}`}>github.com/{GITHUB_USER}</a></li>
+    <li><a href={OWNER.cvPath[lang]} download>{t(lang, "cta.cv")} <span aria-hidden="true">↓</span></a></li>
+  </ul>
+  <p class="muted build">© {year} · {t(lang, "footer.built")} {built}</p>
+</footer>
+
+<style>
+  .site-footer {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--sp-4);
+    margin-top: var(--sp-16);
+    padding: var(--sp-8) var(--bleed-pad) var(--sp-10);
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-14);
+  }
+  .sig,
+  .build {
+    margin: 0;
+  }
+  .sig {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+  }
+  .name {
+    font-family: var(--font-serif);
+    font-size: var(--fs-20);
+    line-height: 1;
+  }
+  .muted {
+    color: var(--fg-muted);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .build {
+    font-size: var(--fs-12);
+  }
+  @media (min-width: 1024px) {
+    .site-footer {
+      grid-template-columns: 1fr auto 1fr;
+      align-items: baseline;
+    }
+    .build {
+      text-align: right;
+    }
+  }
+</style>

@@ -1,6 +1,5 @@
 {
   "hero.title": "Every project I've built, plotted by what it's about.",
-  "hero.role": "Software engineer",
   "hero.open": "Open the map",
   "cta.cv": "Download CV",
   "cta.email": "Email me",
@@ -20,5 +19,25 @@
   "project.next": "Next",
   "empty.projects": "No projects to show yet.",
   "notfound.title": "Page not found",
-  "lang.switch": "Przełącz na polski"
+  "lang.switch": "Przełącz na polski",
+  "hero.titleEm": "about",
+  "hero.status": "open to work",
+  "nav.home": "Home",
+  "nav.skip": "Skip to content",
+  "explore.title": "Latent space",
+  "explore.caption": "Fig. 1 — every project, placed by topic",
+  "map.label": "Map of projects grouped by topic",
+  "view.label": "View",
+  "detail.selected": "Selected",
+  "detail.open": "Open",
+  "detail.stack": "Stack",
+  "detail.year": "Year",
+  "detail.status": "Status",
+  "list.title": "All projects",
+  "list.project": "Project",
+  "list.cluster": "Cluster",
+  "status.live": "live",
+  "status.wip": "in progress",
+  "status.archived": "archived",
+  "footer.built": "Static build"
 }

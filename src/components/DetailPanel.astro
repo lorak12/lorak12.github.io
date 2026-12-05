@@ -1,0 +1,154 @@
+---
+import Button from "./Button.astro";
+import Kbd from "./Kbd.astro";
+import Tag from "./Tag.astro";
+import { CLUSTERS } from "../lib/layout";
+import type { Project } from "../lib/projects";
+import type { Lang } from "../lib/lang";
+import { t } from "../i18n/t";
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  href: string;
+  pitch: string;
+  index: number;
+  total: number;
+  x: number;
+  y: number;
+}
+const { project: p, lang, href, pitch, index, total, x, y } = Astro.props;
+const MARK = { live: "●", wip: "◐", archived: "○" } as const;
+const pad = (n: number) => String(n).padStart(2, "0");
+const coord = (v: number, max: number) => (v / max).toFixed(2);
+---
+
+<aside id="detail" class="detail" data-selected={p.slug} aria-live="polite" aria-labelledby="detail-title">
+  <div class="head">
+    <span>{t(lang, "detail.selected")}</span>
+    <span class="count">{pad(index + 1)} / {pad(total)}</span>
+  </div>
+  <div class="body">
+    <p class="where">
+      <Tag>{CLUSTERS[p.cluster].label[lang]}</Tag>
+      <span class="xy" aria-hidden="true">x {coord(x, 1000)} · y {coord(y, 600)}</span>
+    </p>
+    <h2 id="detail-title" class="title">
+      <a href={href}>{p.title}</a>{p.flagship && <span class="star" aria-hidden="true">★</span>}
+    </h2>
+    {pitch && <p class="pitch">{pitch}</p>}
+    <dl class="facts">
+      <div><dt>{t(lang, "detail.stack")}</dt><dd>{p.stack.join(" · ") || "—"}</dd></div>
+      <div><dt>{t(lang, "detail.year")}</dt><dd>{p.year ?? "—"}</dd></div>
+      <div>
+        <dt>{t(lang, "detail.status")}</dt>
+        <dd><span aria-hidden="true">{MARK[p.status]}</span> {t(lang, `status.${p.status}`)}</dd>
+      </div>
+    </dl>
+  </div>
+  <div class="actions">
+    {
+      p.live && (
+        <Button href={p.live} variant="primary" action="live" external>
+          <span aria-hidden="true">▶</span> {t(lang, "project.live")} <Kbd>L</Kbd>
+        </Button>
+      )
+    }
+    {
+      p.code && (
+        <Button href={p.code} action="code" external>
+          <span aria-hidden="true">↗</span> {t(lang, "project.code")} <Kbd>C</Kbd>
+        </Button>
+      )
+    }
+    <Button href={href}>{t(lang, "detail.open")} <Kbd>↵</Kbd></Button>
+  </div>
+</aside>
+
+<style>
+  .detail {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border: 1px solid var(--line);
+    background: var(--ink-1);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--sp-2) var(--sp-4);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-12);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .count {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+  .body {
+    flex: 1;
+    min-height: 0;
+    padding: var(--sp-4);
+    overflow: auto;
+  }
+  .where {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    margin: 0 0 var(--sp-4);
+  }
+  .xy {
+    font-size: var(--fs-12);
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .title {
+    font-size: var(--fs-44);
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+  .title a {
+    text-decoration: none;
+  }
+  .star {
+    color: var(--signal);
+    font-size: 0.45em;
+    vertical-align: 0.9em;
+    margin-left: var(--sp-2);
+  }
+  .pitch {
+    margin: var(--sp-3) 0 0;
+    font-size: var(--fs-14);
+    color: var(--fg-muted);
+  }
+  .facts {
+    margin: var(--sp-5) 0 0;
+    font-size: var(--fs-12);
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 8ch 1fr;
+    gap: var(--sp-3);
+    padding: var(--sp-1) 0;
+    border-top: 1px dotted var(--line);
+  }
+  .facts dt {
+    color: var(--fg-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .facts dd {
+    margin: 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4);
+    border-top: 1px solid var(--line);
+  }
+</style>

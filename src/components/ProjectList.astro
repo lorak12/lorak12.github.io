@@ -1,0 +1,54 @@
+---
+import ProjectRow from "./ProjectRow.astro";
+import type { Project } from "../lib/projects";
+import type { Lang } from "../lib/lang";
+import { t } from "../i18n/t";
+
+interface Props {
+  lang: Lang;
+  items: { project: Project; href: string; pitch: string }[];
+}
+const { lang, items } = Astro.props;
+---
+
+<div class="project-list">
+  <div class="cols" aria-hidden="true">
+    <span>#</span>
+    <span>{t(lang, "list.project")}</span>
+    <span>{t(lang, "list.cluster")}</span>
+    <span>{t(lang, "detail.stack")}</span>
+    <span>{t(lang, "detail.year")}</span>
+    <span>{t(lang, "detail.status")}</span>
+    <span></span>
+  </div>
+  <ol class="rows">
+    {items.map((it, i) => <ProjectRow lang={lang} index={i} {...it} />)}
+  </ol>
+</div>
+
+<style>
+  .project-list {
+    --list-cols: 3ch minmax(0, 1fr) 13ch 16ch 5ch 14ch 14ch;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: var(--list-cols);
+    column-gap: var(--sp-4);
+    padding: var(--sp-3) var(--sp-2) var(--sp-2);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-12);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 1023px) {
+    .cols {
+      display: none;
+    }
+  }
+</style>
