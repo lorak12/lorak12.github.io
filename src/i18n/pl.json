@@ -61,5 +61,14 @@
   "help.close": "Zamknij okno",
   "help.button": "Zamknij",
   "header.palette": "Otwórz paletę poleceń",
-  "header.help": "Skróty klawiszowe"
+  "header.help": "Skróty klawiszowe",
+  "nav.breadcrumb": "Ścieżka",
+  "project.about": "O projekcie",
+  "project.topics": "Tematy",
+  "project.fig": "Rys. 1",
+  "project.noShot": "Brak zrzutu ekranu",
+  "project.shotAlt": "Zrzut ekranu projektu {title}",
+  "project.more": "Więcej projektów",
+  "notfound.body": "Pod tym adresem nic nie ma. Strona mogła zostać przeniesiona albo link jest błędny.",
+  "notfound.home": "Wróć do mapy"
 }

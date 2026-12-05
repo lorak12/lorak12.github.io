@@ -87,8 +87,9 @@ function toggleView() {
   explore.querySelector<HTMLElement>(`[data-view-set="${next}"]`)?.click();
 }
 
-/** L / C act only on the detail panel's buttons; list rows carry their own links. */
-const openDetail = (action: "live" | "code") => document.querySelector<HTMLElement>(`#detail [data-action="${action}"]`)?.click();
+/** L / C act on the detail panel's buttons or a project page's ([data-proof]); list rows carry their own links. */
+const openDetail = (action: "live" | "code") =>
+  document.querySelector<HTMLElement>(`#detail [data-action="${action}"], [data-proof] [data-action="${action}"]`)?.click();
 
 export default function CommandPalette({ lang, labels, email, cvHref }: Props) {
   const ref = useRef<HTMLDialogElement>(null);

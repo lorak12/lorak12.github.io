@@ -15,7 +15,8 @@ export default defineConfig({
     preact(),
     sitemap({
       i18n: { defaultLocale: "en", locales: { en: "en", pl: "pl" } },
-      filter: (page) => !page.endsWith("/404/"),
+      // The root language redirect and the 404 page are noindex, so they stay out of the sitemap.
+      filter: (page) => new URL(page).pathname !== "/" && !page.endsWith("/404/"),
     }),
   ],
 });

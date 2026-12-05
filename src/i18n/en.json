@@ -61,5 +61,14 @@
   "help.close": "Close the dialog",
   "help.button": "Close",
   "header.palette": "Open command palette",
-  "header.help": "Keyboard shortcuts"
+  "header.help": "Keyboard shortcuts",
+  "nav.breadcrumb": "Breadcrumb",
+  "project.about": "About",
+  "project.topics": "Topics",
+  "project.fig": "Fig. 1",
+  "project.noShot": "No screenshot yet",
+  "project.shotAlt": "Screenshot of {title}",
+  "project.more": "More projects",
+  "notfound.body": "Nothing is plotted at this address. The page may have moved, or the link is wrong.",
+  "notfound.home": "Back to the map"
 }

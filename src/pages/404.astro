@@ -1,0 +1,63 @@
+---
+/**
+ * Static 404 (GitHub Pages serves /404.html for any unknown URL). There is no lang route here, so
+ * it is English with a Polish block below, each linking to its own home.
+ */
+import Base from "../layouts/Base.astro";
+import SectionLabel from "../components/SectionLabel.astro";
+import { t } from "../i18n/t";
+import { OWNER } from "../../site.config.mjs";
+---
+
+<Base lang="en" title={`${t("en", "notfound.title")} — ${OWNER.name}`} description={t("en", "notfound.body")} path="/en/" noindex>
+  <main id="main" class="page">
+    <p class="code" aria-hidden="true">404 <span class="slash">/</span> x —, y —</p>
+    <h1>{t("en", "notfound.title")}</h1>
+    <p class="body">{t("en", "notfound.body")}</p>
+    <p class="go"><a href="/en/">{t("en", "notfound.home")} <span aria-hidden="true">→</span></a></p>
+
+    <div class="pl" lang="pl">
+      <SectionLabel as="p">Polski</SectionLabel>
+      <h2>{t("pl", "notfound.title")}</h2>
+      <p class="body">{t("pl", "notfound.body")}</p>
+      <p class="go"><a href="/pl/" hreflang="pl">{t("pl", "notfound.home")} <span aria-hidden="true">→</span></a></p>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .page {
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding: var(--sp-12) var(--page-pad) 0;
+  }
+  .code {
+    margin: 0 0 var(--sp-4);
+    font-size: var(--fs-12);
+    letter-spacing: 0.04em;
+    color: var(--signal);
+  }
+  .slash {
+    color: var(--line);
+    margin-inline: var(--sp-1);
+  }
+  h1 {
+    font-size: clamp(var(--fs-44), 6vw, var(--fs-64));
+    line-height: 1;
+  }
+  h2 {
+    margin-top: var(--sp-4);
+    font-size: var(--fs-28);
+  }
+  .body {
+    max-width: 60ch;
+    margin: var(--sp-4) 0 0;
+    color: var(--fg-muted);
+  }
+  .go {
+    margin: var(--sp-4) 0 0;
+  }
+  .pl {
+    margin-top: var(--sp-12);
+  }
+</style>

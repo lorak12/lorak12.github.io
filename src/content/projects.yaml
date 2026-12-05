@@ -1,6 +1,7 @@
 # Curation layered on top of GitHub data. Keys are repo names (or standalone slugs).
 # TODO(owner): replace every placeholder pitch below with real copy (en + pl).
 quizly:
+  title: Quizly
   cluster: web
   flagship: true
   order: 1

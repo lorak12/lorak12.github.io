@@ -1,0 +1,340 @@
+---
+/**
+ * Shared body of /en/projects/<slug>/ and /pl/projekty/<slug>/. Order on the page is the order a
+ * recruiter needs it: what it is, Live/Code, a screenshot, then the story, then prev/next.
+ */
+import Base from "../layouts/Base.astro";
+import Button from "./Button.astro";
+import Kbd from "./Kbd.astro";
+import Tag from "./Tag.astro";
+import SectionLabel from "./SectionLabel.astro";
+import Placeholder from "./Placeholder.astro";
+import { getProjects } from "../lib/data";
+import { pickText, type Project } from "../lib/projects";
+import { CLUSTERS } from "../lib/layout";
+import { projectsSegment, type Lang } from "../lib/lang";
+import { t, type Key } from "../i18n/t";
+import { GITHUB_USER, OWNER } from "../../site.config.mjs";
+
+interface Props {
+  lang: Lang;
+  slug: string;
+}
+const { lang, slug } = Astro.props;
+
+const projects = await getProjects();
+const index = projects.findIndex((p) => p.slug === slug);
+const p = projects[index];
+const n = projects.length;
+const href = (q: Project) => `/${lang}/${projectsSegment(lang)}/${q.slug}/`;
+const prev = n > 1 ? projects[(index - 1 + n) % n] : null;
+const next = n > 1 ? projects[(index + 1) % n] : null;
+
+const pad = (v: number) => String(v).padStart(2, "0");
+const MARK = { live: "●", wip: "◐", archived: "○" } as const;
+const pitch = pickText(p.pitch, lang, p.description);
+
+// Long-form sections render only when their text resolves; without any, fall back to the
+// GitHub description (unless the pitch already shows it) and topics.
+const sections = (
+  [
+    ["why", "project.why"],
+    ["how", "project.how"],
+    ["learned", "project.learned"],
+  ] as const
+)
+  .map(([k, label]) => ({ label: label as Key, text: pickText(p[k], lang, "") }))
+  .filter((s) => s.text.trim() !== "");
+const about = sections.length === 0 && p.description && p.description !== pitch ? p.description : "";
+const topics = sections.length === 0 ? p.topics : [];
+
+const path = href(p);
+const title = `${p.title} — ${OWNER.name}`;
+const description = pitch || `${p.title} — ${OWNER.name}, ${OWNER.role[lang]}`;
+const shotAlt = t(lang, "project.shotAlt").replace("{title}", p.title);
+---
+
+<Base lang={lang} title={title} description={description} path={path}>
+  <main id="main" class="page">
+    <article class="project" aria-labelledby="project-title">
+      <header class="intro">
+        <nav class="crumb" aria-label={t(lang, "nav.breadcrumb")}>
+          <a href={`/${lang}/`}>{GITHUB_USER}</a><span class="slash" aria-hidden="true">/</span><a
+            href={`/${lang}/#explore`}>latent-space</a
+          ><span class="slash" aria-hidden="true">/</span><span aria-current="page">{p.slug}</span>
+        </nav>
+        <div class="lead">
+          <p class="where">
+            <Tag>{CLUSTERS[p.cluster].label[lang]}</Tag>
+            <span class="count">{pad(index + 1)} / {pad(n)}</span>
+          </p>
+          <h1 id="project-title">
+            {p.title}{p.flagship && <span class="star" aria-hidden="true">★</span>}
+          </h1>
+          {pitch && <p class="pitch">{pitch}</p>}
+          {
+            (p.live || p.code) && (
+              <div class="actions" data-proof>
+                {p.live && (
+                  <Button href={p.live} variant="primary" action="live" external>
+                    <span aria-hidden="true">▶</span> {t(lang, "project.live")} <Kbd>L</Kbd>
+                  </Button>
+                )}
+                {p.code && (
+                  <Button href={p.code} action="code" external>
+                    <span aria-hidden="true">↗</span> {t(lang, "project.code")} <Kbd>C</Kbd>
+                  </Button>
+                )}
+              </div>
+            )
+          }
+        </div>
+        <dl class="facts">
+          <div><dt>{t(lang, "detail.stack")}</dt><dd>{p.stack.join(" · ") || "—"}</dd></div>
+          <div><dt>{t(lang, "detail.year")}</dt><dd>{p.year ?? "—"}</dd></div>
+          <div>
+            <dt>{t(lang, "detail.status")}</dt>
+            <dd><span aria-hidden="true">{MARK[p.status]}</span> {t(lang, `status.${p.status}`)}</dd>
+          </div>
+        </dl>
+      </header>
+
+      <figure class="shot">
+        <div class="frame">
+          {
+            p.screenshot ? (
+              <img src={p.screenshot} alt={shotAlt} loading="lazy" decoding="async" />
+            ) : (
+              <Placeholder title={p.title} label={t(lang, "project.noShot")} />
+            )
+          }
+        </div>
+        <figcaption>
+          {t(lang, "project.fig")} — {p.screenshot ? p.title : t(lang, "project.noShot").toLowerCase()}
+        </figcaption>
+      </figure>
+
+      {
+        (sections.length > 0 || about || topics.length > 0) && (
+          <div class="story">
+            {sections.map((s, i) => (
+              <section>
+                <SectionLabel index={pad(i + 1)}>{t(lang, s.label)}</SectionLabel>
+                <p class="text">{s.text}</p>
+              </section>
+            ))}
+            {(about || topics.length > 0) && (
+              <section>
+                <SectionLabel index="01">{t(lang, "project.about")}</SectionLabel>
+                {about && <p class="text">{about}</p>}
+                {topics.length > 0 && (
+                  <ul class="topics" aria-label={t(lang, "project.topics")}>
+                    {topics.map((topic) => (
+                      <li>
+                        <Tag>{topic}</Tag>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
+          </div>
+        )
+      }
+
+      {
+        prev && next && (
+          <nav class="pager" aria-label={t(lang, "project.more")}>
+            <a href={href(prev)} rel="prev">
+              <span class="dir">
+                <span aria-hidden="true">←</span> {t(lang, "project.prev")}
+              </span>
+              <span class="name">{prev.title}</span>
+            </a>
+            <a href={href(next)} rel="next">
+              <span class="dir">
+                {t(lang, "project.next")} <span aria-hidden="true">→</span>
+              </span>
+              <span class="name">{next.title}</span>
+            </a>
+          </nav>
+        )
+      }
+    </article>
+  </main>
+</Base>
+
+<style>
+  .page {
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-inline: var(--page-pad);
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-6) var(--sp-3);
+    padding-block: var(--sp-8) var(--sp-6);
+  }
+  @media (min-width: 1024px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr) var(--aside-w);
+      grid-template-areas: "crumb crumb" "lead facts";
+    }
+    .crumb {
+      grid-area: crumb;
+    }
+    .lead {
+      grid-area: lead;
+    }
+    .facts {
+      grid-area: facts;
+      align-self: end;
+    }
+  }
+  .crumb {
+    font-size: var(--fs-12);
+    letter-spacing: 0.04em;
+    color: var(--fg-muted);
+  }
+  .crumb a {
+    text-decoration: none;
+  }
+  .crumb [aria-current] {
+    color: var(--fg);
+  }
+  .slash {
+    color: var(--line);
+    margin-inline: var(--sp-2);
+  }
+  .where {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    margin: 0 0 var(--sp-4);
+  }
+  .count {
+    font-size: var(--fs-12);
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  h1 {
+    font-size: clamp(var(--fs-44), 6vw, var(--fs-64));
+    line-height: 1;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  .star {
+    color: var(--signal);
+    font-size: 0.4em;
+    vertical-align: 1.1em;
+    margin-left: var(--sp-2);
+  }
+  .pitch {
+    max-width: 60ch;
+    margin: var(--sp-4) 0 0;
+    color: var(--fg-muted);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin-top: var(--sp-6);
+  }
+  .facts {
+    margin: 0;
+    font-size: var(--fs-12);
+    border-bottom: 1px dotted var(--line);
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 8ch 1fr;
+    gap: var(--sp-3);
+    padding: var(--sp-1) 0;
+    border-top: 1px dotted var(--line);
+  }
+  .facts dt {
+    color: var(--fg-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .facts dd {
+    margin: 0;
+  }
+
+  .shot {
+    margin: 0;
+  }
+  .frame {
+    aspect-ratio: 16 / 9;
+    max-height: min(60svh, 480px);
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--ink-1);
+  }
+  .frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  figcaption {
+    margin-top: var(--sp-2);
+    font-size: var(--fs-12);
+    color: var(--fg-muted);
+  }
+
+  .story {
+    display: grid;
+    gap: var(--sp-10);
+    margin-top: var(--sp-12);
+  }
+  .text {
+    max-width: 68ch;
+    margin: var(--sp-4) 0 0;
+    line-height: 1.7;
+  }
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin: var(--sp-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: var(--sp-16);
+    border-block: 1px solid var(--line);
+  }
+  .pager a {
+    display: grid;
+    gap: var(--sp-2);
+    min-width: 0;
+    padding: var(--sp-5) 0;
+    text-decoration: none;
+  }
+  .pager a + a {
+    padding-left: var(--sp-4);
+    border-left: 1px solid var(--line);
+    text-align: right;
+  }
+  .dir {
+    font-size: var(--fs-12);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .name {
+    font-family: var(--font-serif);
+    font-size: clamp(var(--fs-20), 3vw, var(--fs-28));
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .pager a:hover .dir {
+    color: var(--signal);
+  }
+</style>

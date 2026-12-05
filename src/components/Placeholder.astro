@@ -1,0 +1,73 @@
+---
+/**
+ * Stand-in for a missing screenshot: a raised ink plate with a plotter dot grid, a crosshair
+ * and the project title in mono. Decorative; the surrounding figure carries the caption.
+ */
+interface Props {
+  title: string;
+  label: string;
+}
+const { title, label } = Astro.props;
+const id = `ph-${title.replace(/[^a-z0-9]/gi, "").toLowerCase() || "x"}`;
+---
+
+<div class="placeholder" data-placeholder aria-hidden="true">
+  <svg class="grid" width="100%" height="100%" focusable="false">
+    <defs>
+      <pattern id={id} width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="1" cy="1" r="1" fill="var(--line)"></circle>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill={`url(#${id})`}></rect>
+    <line x1="72%" y1="0" x2="72%" y2="100%" stroke="var(--line)"></line>
+    <line x1="0" y1="38%" x2="100%" y2="38%" stroke="var(--line)"></line>
+  </svg>
+  <span class="mark"></span>
+  <span class="label">{label}</span>
+  <span class="title">{title}</span>
+</div>
+
+<style>
+  .placeholder {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--ink-1);
+    overflow: hidden;
+  }
+  .grid {
+    position: absolute;
+    inset: 0;
+  }
+  .mark {
+    position: absolute;
+    left: 72%;
+    top: 38%;
+    width: 11px;
+    height: 11px;
+    border: 1px solid var(--signal);
+    transform: translate(-50%, -50%);
+  }
+  .label,
+  .title {
+    position: absolute;
+    left: var(--sp-4);
+    font-family: var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .label {
+    top: var(--sp-3);
+    font-size: var(--fs-12);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .title {
+    bottom: var(--sp-3);
+    right: var(--sp-4);
+    font-size: clamp(var(--fs-20), 4vw, var(--fs-44));
+    line-height: 1;
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+</style>

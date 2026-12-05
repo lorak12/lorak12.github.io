@@ -1,0 +1,10 @@
+---
+import ProjectPage from "../../../components/ProjectPage.astro";
+import { getProjects } from "../../../lib/data";
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((p) => ({ params: { slug: p.slug } }));
+}
+---
+
+<ProjectPage lang="pl" slug={Astro.params.slug!} />
