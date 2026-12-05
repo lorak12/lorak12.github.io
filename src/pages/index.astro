@@ -1,3 +1,8 @@
+---
+// Inline (not bundled) so the redirect runs without a second request; logic mirrors src/lib/lang.ts.
+import { REDIRECT_INLINE } from "../lib/redirect-inline";
+---
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -6,18 +11,14 @@
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#0e0f0c" />
     <title>Karol</title>
+    <style is:inline>
+      html{background:#0e0f0c;color:#e8e6df}a{color:#ff8a3d}
+    </style>
   </head>
   <body>
     <noscript>
       <p><a href="/en/">English</a> · <a href="/pl/">Polski</a></p>
     </noscript>
-    <script>
-      import { detectLang } from "../lib/lang";
-      let stored: string | null = null;
-      try {
-        stored = localStorage.getItem("lang");
-      } catch {}
-      location.replace("/" + detectLang(stored, navigator.languages) + "/");
-    </script>
+    <script is:inline set:html={REDIRECT_INLINE} />
   </body>
 </html>
