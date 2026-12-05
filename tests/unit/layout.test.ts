@@ -33,21 +33,40 @@ describe("placeProjects", () => {
     const out = placeProjects([{ slug: "x", cluster: "llm", pos: [123, 456] }]);
     expect(out).toEqual([{ slug: "x", cluster: "llm", x: 123, y: 456 }]);
   });
-  it.each(Object.keys(CLUSTERS) as ClusterId[])(
-    "places 15 items in %s inside bounds with spacing >= 18",
-    (cluster) => {
-      const many = Array.from({ length: 15 }, (_, i) => ({ slug: `proj-${i}-x${i * 7}`, cluster }));
-      const out = placeProjects(many);
-      expect(out).toHaveLength(15);
-      for (const p of out) {
-        expect(p.x).toBeGreaterThanOrEqual(0);
-        expect(p.x).toBeLessThanOrEqual(1000);
-        expect(p.y).toBeGreaterThanOrEqual(0);
-        expect(p.y).toBeLessThanOrEqual(600);
+  describe("spacing", () => {
+    const realistic = [
+      "quizly", "rvc-voice-kit", "kite-mc-client", "Valmora", "kira", "mmorpg-plugin", "dotfiles",
+      "portfolio", "lorak12.github.io", "astro-blog", "llm-agent", "voice-bot", "cli-tool", "a", "b",
+    ];
+    function mulberry32(a: number) {
+      return () => {
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const rnd = mulberry32(2024);
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789-";
+    const randSlug = () =>
+      Array.from({ length: 3 + Math.floor(rnd() * 14) }, () => chars[Math.floor(rnd() * chars.length)]).join("");
+    const sets: string[][] = [realistic];
+    for (let k = 0; k < 60; k++) sets.push(Array.from({ length: 15 }, (_, i) => randSlug() + i));
+
+    it.each(Object.keys(CLUSTERS) as ClusterId[])("%s: in bounds, pairwise >= 18 across many slug sets", (cluster) => {
+      for (const slugs of sets) {
+        const out = placeProjects(slugs.map((slug) => ({ slug, cluster })));
+        expect(out).toHaveLength(slugs.length);
+        for (const p of out) {
+          expect(p.x).toBeGreaterThanOrEqual(0);
+          expect(p.x).toBeLessThanOrEqual(1000);
+          expect(p.y).toBeGreaterThanOrEqual(0);
+          expect(p.y).toBeLessThanOrEqual(600);
+        }
+        for (let i = 0; i < out.length; i++)
+          for (let j = i + 1; j < out.length; j++)
+            expect(Math.hypot(out[i].x - out[j].x, out[i].y - out[j].y), slugs.join(",")).toBeGreaterThanOrEqual(18);
       }
-      for (let i = 0; i < out.length; i++)
-        for (let j = i + 1; j < out.length; j++)
-          expect(Math.hypot(out[i].x - out[j].x, out[i].y - out[j].y)).toBeGreaterThanOrEqual(18);
-    },
-  );
+    });
+  });
 });

@@ -54,6 +54,7 @@ export function placeProjects(
   for (const cluster of CLUSTER_ORDER) {
     const group = items.filter((it) => it.cluster === cluster).sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
     const [ax, ay] = CLUSTERS[cluster].anchor;
+    const offset = (((hash(cluster) % 360) * Math.PI) / 180);
     let i = 0;
     for (const it of group) {
       if (it.pos) {
@@ -61,7 +62,7 @@ export function placeProjects(
         continue;
       }
       const r = 26 * Math.sqrt(i + 0.5);
-      const theta = i * 2.39996 + (((hash(it.slug) % 360) * Math.PI) / 180) * 0.15;
+      const theta = i * 2.39996 + offset;
       out.push({
         slug: it.slug,
         cluster,

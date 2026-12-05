@@ -37,8 +37,8 @@ describe("nearestInDirection", () => {
     const hits = DIRS.map((d) => nearestInDirection(pts, "c", d));
     expect(hits.filter((h) => h === "diag")).toHaveLength(2); // down and right
   });
-  it("every point is reachable from any start in a random 30-point set", () => {
-    const rnd = mulberry32(12345);
+  it.each([12345, 1, 987654])("every point is reachable from any start in a random 30-point set (seed %i)", (seed) => {
+    const rnd = mulberry32(seed);
     const pts = Array.from({ length: 30 }, (_, i) => ({ id: `p${i}`, x: rnd() * 1000, y: rnd() * 600 }));
     for (const start of pts) {
       const seen = new Set([start.id]);
