@@ -70,5 +70,14 @@
   "project.shotAlt": "Screenshot of {title}",
   "project.more": "More projects",
   "notfound.body": "Nothing is plotted at this address. The page may have moved, or the link is wrong.",
-  "notfound.home": "Back to the map"
+  "notfound.home": "Back to the map",
+  "list.filter": "Filter projects",
+  "list.all": "All",
+  "list.count.one": "{n} project",
+  "list.count.few": "{n} projects",
+  "list.count.many": "{n} projects",
+  "list.count.other": "{n} projects",
+  "about.title": "About",
+  "about.body": "TODO(owner): I build web apps, voice and LLM tooling and game mods, mostly in TypeScript, Python and Java. Most of what is plotted above is something I wanted to use myself. Replace this with two or three sentences in your own words.",
+  "sheet.close": "Close"
 }

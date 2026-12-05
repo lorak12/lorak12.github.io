@@ -7,6 +7,8 @@ import StaticMap from "../../components/StaticMap.astro";
 import DetailPanel from "../../components/DetailPanel.astro";
 import ProjectList from "../../components/ProjectList.astro";
 import EmptyState from "../../components/EmptyState.astro";
+import About from "../../components/About.astro";
+import DetailSheet from "../../components/DetailSheet.astro";
 import LatentMap from "../../islands/LatentMap";
 import { LANGS, projectsSegment, type Lang } from "../../lib/lang";
 import { MAP_H, MAP_W, placeProjects } from "../../lib/layout";
@@ -121,6 +123,8 @@ const title = `${OWNER.name} — ${OWNER.role[lang]}`;
         </section>
       )
     }
+    <About lang={lang} />
+    {items.length > 0 && <DetailSheet lang={lang} />}
   </main>
   <script is:inline>
     // Mirrors the CSS default (list < 768px, map otherwise) into data-view, keeps following the

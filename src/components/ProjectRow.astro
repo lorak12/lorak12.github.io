@@ -67,6 +67,9 @@ const { project: p, lang, index, href, pitch } = Astro.props;
   .row:hover {
     background: var(--ink-1);
   }
+  .row[hidden] {
+    display: none;
+  }
   .idx,
   .year,
   .stack,

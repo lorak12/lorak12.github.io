@@ -70,5 +70,14 @@
   "project.shotAlt": "Zrzut ekranu projektu {title}",
   "project.more": "Więcej projektów",
   "notfound.body": "Pod tym adresem nic nie ma. Strona mogła zostać przeniesiona albo link jest błędny.",
-  "notfound.home": "Wróć do mapy"
+  "notfound.home": "Wróć do mapy",
+  "list.filter": "Filtruj projekty",
+  "list.all": "Wszystkie",
+  "list.count.one": "{n} projekt",
+  "list.count.few": "{n} projekty",
+  "list.count.many": "{n} projektów",
+  "list.count.other": "{n} projektu",
+  "about.title": "O mnie",
+  "about.body": "TODO(owner): Buduję aplikacje webowe, narzędzia do głosu i LLM oraz mody do gier, głównie w TypeScripcie, Pythonie i Javie. Większość projektów na mapie powyżej powstała, bo sam chciałem ich używać. Zastąp to dwoma lub trzema zdaniami własnymi słowami.",
+  "sheet.close": "Zamknij"
 }

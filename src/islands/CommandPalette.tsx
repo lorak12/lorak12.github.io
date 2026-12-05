@@ -130,8 +130,9 @@ export default function CommandPalette({ lang, labels, email, cvHref }: Props) {
       "mod+k": () => (ref.current?.open ? close() : !dialogOpen() && open()),
       "/": () => !dialogOpen() && open(),
       g: () => !dialogOpen() && toggleView(),
-      l: () => !dialogOpen() && openDetail("live"),
-      c: () => !dialogOpen() && openDetail("code"),
+      // The mobile detail sheet shows Live/Code with their key hints, so L/C still work over it.
+      l: () => !document.querySelector("dialog[open]:not([data-sheet])") && openDetail("live"),
+      c: () => !document.querySelector("dialog[open]:not([data-sheet])") && openDetail("code"),
     });
     return () => {
       document.removeEventListener("click", onClick);
