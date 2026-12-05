@@ -120,3 +120,19 @@ test.describe("mobile", () => {
     await expect(page.locator("#map-root")).toBeHidden();
   });
 });
+
+test("language switch's accessible name contains its visible EN / PL text", async ({ page }) => {
+  for (const path of ["/en/", "/pl/"]) {
+    await page.goto(path);
+    const sw = page.locator("[data-lang-switch]");
+    await expect(sw).not.toHaveAttribute("aria-label", /.*/);
+    await expect(page.getByRole("link", { name: /\ben\b.*\bpl\b/i })).toHaveAttribute("data-lang-switch", "");
+  }
+});
+
+test("home HTML ends with </html>", async ({ request }) => {
+  for (const path of ["/en/", "/pl/"]) {
+    const html = (await (await request.get(path)).text()).trim();
+    expect(html.endsWith("</html>")).toBe(true);
+  }
+});

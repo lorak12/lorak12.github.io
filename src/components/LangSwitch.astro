@@ -12,22 +12,23 @@ const other = otherLang(lang);
 const remember = `try{localStorage.setItem('lang','${other}')}catch(e){}`;
 ---
 
+<!-- Accessible name = the visible "en / pl" plus the full phrase in the other language (WCAG 2.5.3). -->
 <a
   class="lang-switch"
   href={localizedPath(path, other)}
   hreflang={other}
-  aria-label={t(lang, "lang.switch")}
   data-lang-switch
   onclick={remember}
 >
   {
     (["en", "pl"] as const).map((l, i) => (
       <>
-        {i > 0 && <span class="sep" aria-hidden="true">/</span>}
+        {i > 0 && <> <span class="sep">/</span> </>}
         <span class:list={["code", { current: l === lang }]}>{l}</span>
       </>
     ))
   }
+  <span class="sr-only" lang={other}>{t(lang, "lang.switch")}</span>
 </a>
 
 <style>

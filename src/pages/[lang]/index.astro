@@ -122,35 +122,34 @@ const title = `${OWNER.name} — ${OWNER.role[lang]}`;
       )
     }
   </main>
+  <script is:inline>
+    // Mirrors the CSS default (list < 768px, map otherwise) into data-view, keeps following the
+    // breakpoint until the user picks a view with the toggle, and wires the toggle.
+    (() => {
+      const e = document.getElementById("explore");
+      if (!e) return;
+      const mq = matchMedia("(min-width: 768px)");
+      let picked = false;
+      const follow = () => {
+        if (!picked) e.dataset.view = mq.matches ? "map" : "list";
+      };
+      follow();
+      mq.addEventListener("change", follow);
+      const g = e.querySelector("[data-view-toggle]");
+      const sync = () =>
+        g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewSet === e.dataset.view)));
+      sync();
+      g.hidden = false;
+      new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ["data-view"] });
+      g.addEventListener("click", (ev) => {
+        const b = ev.target.closest("[data-view-set]");
+        if (!b) return;
+        picked = true;
+        e.dataset.view = b.dataset.viewSet;
+      });
+    })();
+  </script>
 </Base>
-
-<script is:inline>
-  // Mirrors the CSS default (list < 768px, map otherwise) into data-view, keeps following the
-  // breakpoint until the user picks a view with the toggle, and wires the toggle.
-  (() => {
-    const e = document.getElementById("explore");
-    if (!e) return;
-    const mq = matchMedia("(min-width: 768px)");
-    let picked = false;
-    const follow = () => {
-      if (!picked) e.dataset.view = mq.matches ? "map" : "list";
-    };
-    follow();
-    mq.addEventListener("change", follow);
-    const g = e.querySelector("[data-view-toggle]");
-    const sync = () =>
-      g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewSet === e.dataset.view)));
-    sync();
-    g.hidden = false;
-    new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ["data-view"] });
-    g.addEventListener("click", (ev) => {
-      const b = ev.target.closest("[data-view-set]");
-      if (!b) return;
-      picked = true;
-      e.dataset.view = b.dataset.viewSet;
-    });
-  })();
-</script>
 
 <style>
   .page {
@@ -245,19 +244,30 @@ const title = `${OWNER.name} — ${OWNER.role[lang]}`;
   .all {
     margin-top: var(--sp-12);
   }
-  /* In list view the list is the explore section itself; its own label would repeat. */
+  /* In list view the list is the explore section itself; its own label would repeat visually,
+     so it stays only as a screen-reader heading. */
   #explore[data-view="list"] .all {
     margin-top: 0;
   }
   #explore[data-view="list"] .all > :global(.section-label) {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
   @media (max-width: 767px) {
     #explore:not([data-view]) .all {
       margin-top: 0;
     }
     #explore:not([data-view]) .all > :global(.section-label) {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
   }
 </style>
