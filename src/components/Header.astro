@@ -1,5 +1,6 @@
 ---
 import LangSwitch from "./LangSwitch.astro";
+import Kbd from "./Kbd.astro";
 import { OWNER } from "../../site.config.mjs";
 import { t } from "../i18n/t";
 import type { Lang } from "../lib/lang";
@@ -19,9 +20,23 @@ const { lang, path } = Astro.props;
   </a>
   <div class="tools">
     <slot />
+    <button type="button" class="tool" data-open-palette aria-label={t(lang, "header.palette")} aria-keyshortcuts="Control+K Meta+K">
+      <Kbd>⌘K</Kbd>
+    </button>
+    <button type="button" class="tool" data-open-help aria-label={t(lang, "header.help")} aria-keyshortcuts="?">
+      <Kbd>?</Kbd>
+    </button>
     <LangSwitch lang={lang} path={path} />
   </div>
 </header>
+
+<script>
+  // The hint reads ⌘K by default; show Ctrl K where Ctrl is the modifier.
+  if (!/mac|iphone|ipad/i.test(navigator.platform)) {
+    const k = document.querySelector("[data-open-palette] kbd");
+    if (k) k.textContent = "Ctrl K";
+  }
+</script>
 
 <style>
   .skip {
@@ -64,6 +79,25 @@ const { lang, path } = Astro.props;
     position: absolute;
     inset: 2px;
     background: var(--signal);
+  }
+  .tool {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 var(--sp-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-1);
+    background: none;
+    color: var(--fg-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+  .tool :global(.kbd) {
+    border-color: transparent;
+  }
+  .tool:hover {
+    border-color: var(--signal);
+    color: var(--fg);
   }
   .tools {
     display: flex;
