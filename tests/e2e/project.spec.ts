@@ -96,7 +96,9 @@ test("unknown URL serves the 404 page with links to both homes", async ({ page }
   await expect(page.locator("main a[href='/pl/']")).toHaveCount(1);
 });
 
-test("sitemap covers both locales and skips noindex pages", () => {
+// Covers sitemap URLs only. hreflang alternates of project pages are asserted on the pages
+// themselves ("hreflang alternates map to the localised slug segment"), not in the sitemap.
+test("sitemap lists both locales' pages and skips noindex pages", () => {
   const dist = resolve(process.cwd(), "dist");
   const index = readFileSync(resolve(dist, "sitemap-index.xml"), "utf8");
   expect(index).toContain("sitemap-0.xml");

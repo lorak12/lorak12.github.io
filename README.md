@@ -101,6 +101,10 @@ link up automatically (`has_pages`).
    export default defineConfig({ base: "/<repo>/" });
    ```
 2. In the repo go to **Settings -> Pages -> Source: GitHub Actions**.
+
+GitHub disables scheduled workflows in a repo after 60 days without repository activity, so the
+nightly rebuild can silently stop. To re-enable it, open the **Actions** tab, select **Deploy to GitHub
+Pages** and click **Enable workflow**, or simply push any commit to `main`.
 3. Add `.github/workflows/pages.yml` (copy-paste, adjust the build command if needed):
 
 ```yaml
@@ -189,6 +193,10 @@ installs, runs `npm test`, builds with `withastro/action` (passing the workflow 
 GitHub search, which only sees public repos) and deploys with `actions/deploy-pages`. One-time setup:
 **Settings -> Pages -> Source: GitHub Actions**.
 
+GitHub disables scheduled workflows in a repo after 60 days without repository activity, so the
+nightly rebuild can silently stop. To re-enable it, open the **Actions** tab, select **Deploy to GitHub
+Pages** and click **Enable workflow**, or simply push any commit to `main`.
+
 ## Quality gates
 
 Measured on `/en/` (mobile profile): Lighthouse performance, accessibility, best practices and SEO all
@@ -202,6 +210,7 @@ Placeholder content to replace before sharing the site:
   CV file names.
 - `public/cv/`: add `karol-cv-en.pdf` and `karol-cv-pl.pdf` (see `public/cv/README.txt`).
 - `src/content/projects.yaml`: real EN/PL pitches for `quizly`, `rvc-voice-kit` and `kite-mc-client`.
-- `src/i18n/t.ts` / `src/i18n/en.json` / `pl.json`: confirm the `hero.title` wording and other copy.
+- `src/i18n/t.ts` / `src/i18n/en.json` / `pl.json`: confirm the `hero.title` wording and other copy,
+  and write the About section (`about.body`, en + pl).
 
 Find them all with `grep -rn "TODO(owner)" --exclude-dir=node_modules --exclude-dir=dist .`.
