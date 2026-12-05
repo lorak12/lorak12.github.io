@@ -9,6 +9,20 @@ interface Item {
   flagship: boolean;
 }
 
+interface FullItem extends Item {
+  pitch: string;
+  cluster: "llm" | "games" | "tools" | "web" | "other";
+  x: number;
+  y: number;
+  stack: string[];
+  year: number | null;
+  status: "live" | "wip" | "archived";
+}
+
+const CLUSTER_EN = { llm: "LLM & voice", games: "Games", tools: "Tools", web: "Web", other: "Other" };
+const STATUS_EN = { live: "live", wip: "in progress", archived: "archived" };
+const MARK = { live: "●", wip: "◐", archived: "○" };
+
 async function projectsData(page: Page): Promise<Item[]> {
   const raw = await page.locator("#projects-data").textContent();
   return JSON.parse(raw ?? "[]") as Item[];
@@ -59,6 +73,58 @@ test.describe("latent map", () => {
     await expect(detail.locator('[data-action="live"]')).toHaveCount(item.live ? 1 : 0);
     await expect(detail.locator('[data-action="code"]')).toHaveCount(item.code ? 1 : 0);
     if (item.code) await expect(detail.locator('[data-action="code"]')).toHaveAttribute("href", item.code);
+  });
+
+  test("detail panel re-renders every field, omitting Live and pitch when empty", async ({ page }) => {
+    const { listbox, data } = await openMap(page);
+    const full = data as FullItem[];
+    const first = full.find((p) => p.flagship)!;
+    const same = (a: FullItem, b: FullItem) =>
+      a.stack.join() === b.stack.join() || a.year === b.year || a.status === b.status;
+    // A non-flagship with code but no live link, differing from the first flagship in every fact.
+    const target = full.find((p) => !p.live && p.code && !p.flagship && !same(p, first))!;
+    expect(target, "fixture: non-flagship without live and with distinct facts").toBeTruthy();
+    const emptyPitch = full.find((p) => !p.pitch)!;
+    expect(emptyPitch, "fixture: project with an empty pitch").toBeTruthy();
+    expect(first.live, "fixture: first flagship has a live link").toBeTruthy();
+
+    const detail = page.locator("aside#detail");
+    const select = (slug: string) =>
+      page.evaluate((s) => dispatchEvent(new CustomEvent("project:select", { detail: { slug: s } })), slug);
+    const expectFields = async (p: FullItem) => {
+      const i = full.indexOf(p);
+      const pad = (n: number) => String(n).padStart(2, "0");
+      await expect(listbox).toHaveAttribute("aria-activedescendant", `dot-${p.slug}`);
+      await expect(detail).toHaveAttribute("data-selected", p.slug);
+      await expect(detail.locator('[data-d="count"]')).toHaveText(`${pad(i + 1)} / ${pad(full.length)}`);
+      await expect(detail.locator('[data-d="cluster"]')).toHaveText(CLUSTER_EN[p.cluster]);
+      await expect(detail.locator('[data-d="xy"]')).toHaveText(
+        `x ${(p.x / 1000).toFixed(2)} · y ${(p.y / 600).toFixed(2)}`,
+      );
+      await expect(detail.locator("#detail-title a")).toHaveText(p.title);
+      await expect(detail.locator("#detail-title a")).toHaveAttribute("href", p.href);
+      await expect(detail.locator('[data-d="open"]')).toHaveAttribute("href", p.href);
+      if (p.flagship) await expect(detail.locator('[data-d="star"]')).toBeVisible();
+      else await expect(detail.locator('[data-d="star"]')).toBeHidden();
+      if (p.pitch) await expect(detail.locator('[data-d="pitch"]')).toHaveText(p.pitch);
+      else await expect(detail.locator('[data-d="pitch"]')).toBeHidden();
+      await expect(detail.locator('[data-d="stack"]')).toHaveText(p.stack.join(" · ") || "—");
+      await expect(detail.locator('[data-d="year"]')).toHaveText(p.year == null ? "—" : String(p.year));
+      await expect(detail.locator('[data-d="mark"]')).toHaveText(MARK[p.status]);
+      await expect(detail.locator('[data-d="status"]')).toHaveText(STATUS_EN[p.status]);
+      await expect(detail.locator('[data-action="live"]')).toHaveCount(p.live ? 1 : 0);
+      if (p.live) await expect(detail.locator('[data-action="live"]')).toHaveAttribute("href", p.live);
+      await expect(detail.locator('[data-action="code"]')).toHaveCount(p.code ? 1 : 0);
+      if (p.code) await expect(detail.locator('[data-action="code"]')).toHaveAttribute("href", p.code);
+    };
+
+    await expectFields(first); // server render
+    await select(target.slug);
+    await expectFields(target);
+    await select(emptyPitch.slug);
+    await expectFields(emptyPitch);
+    await select(first.slug); // back: Live, star and pitch come back
+    await expectFields(first);
   });
 
   test("Enter opens the selected project", async ({ page }) => {
