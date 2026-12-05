@@ -1,0 +1,45 @@
+---
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource-variable/jetbrains-mono/index.css";
+import "../styles/tokens.css";
+import "../styles/global.css";
+import { LANGS, localizedPath, type Lang } from "../lib/lang";
+import { SITE_URL } from "../../site.config.mjs";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  path: string;
+}
+const { lang, title, description, path } = Astro.props;
+const abs = (p: string) => new URL(p, SITE_URL).href;
+const canonical = abs(path);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0e0f0c" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonical} />
+    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={abs(localizedPath(path, l))} />)}
+    <link rel="alternate" hreflang="x-default" href={abs(localizedPath(path, "en"))} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === "pl" ? "pl_PL" : "en_US"} />
+    <meta property="og:image" content={abs(`/og-${lang}.png`)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Task 4: <script type="application/json" id="projects-data"> is emitted here. -->
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

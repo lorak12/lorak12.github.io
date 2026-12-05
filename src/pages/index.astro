@@ -1,0 +1,28 @@
+---
+import "../styles/tokens.css";
+import "../styles/global.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0e0f0c" />
+    <title>Karol</title>
+  </head>
+  <body>
+    <noscript>
+      <p><a href="/en/">English</a> · <a href="/pl/">Polski</a></p>
+    </noscript>
+    <script>
+      import { detectLang } from "../lib/lang";
+      let stored: string | null = null;
+      try {
+        stored = localStorage.getItem("lang");
+      } catch {}
+      location.replace("/" + detectLang(stored, navigator.languages) + "/");
+    </script>
+  </body>
+</html>
