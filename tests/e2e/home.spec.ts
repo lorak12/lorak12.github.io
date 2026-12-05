@@ -43,7 +43,8 @@ test.describe("desktop first screen", () => {
     const first = data.find((p) => p.flagship)!;
     const detail = page.locator("aside#detail");
     await expect(detail).toHaveAttribute("data-selected", first.slug);
-    await expect(detail).toHaveAttribute("aria-live", "polite");
+    // Map options already announce the selection; a live region here would say it twice.
+    expect(await detail.getAttribute("aria-live")).toBeNull();
     await expect(detail).toContainText(first.title);
     await expect(detail).toBeInViewport();
   });

@@ -39,7 +39,6 @@ const statusLabels = JSON.stringify({
   class="detail"
   data-selected={p.slug}
   data-status-labels={statusLabels}
-  aria-live="polite"
   aria-labelledby="detail-title"
 >
   <div class="head">
@@ -51,9 +50,9 @@ const statusLabels = JSON.stringify({
       <Tag><span data-d="cluster">{CLUSTERS[p.cluster].label[lang]}</span></Tag>
       <span class="xy" aria-hidden="true" data-d="xy">x {coord(x, MAP_W)} · y {coord(y, MAP_H)}</span>
     </p>
-    <h2 id="detail-title" class="title">
+    <h3 id="detail-title" class="title">
       <a href={href} data-d="title">{p.title}</a><span class="star" aria-hidden="true" data-d="star" hidden={!p.flagship}>★</span>
-    </h2>
+    </h3>
     <p class="pitch" data-d="pitch" hidden={!pitch}>{pitch}</p>
     <dl class="facts">
       <div><dt>{t(lang, "detail.stack")}</dt><dd data-d="stack">{p.stack.join(" · ") || "—"}</dd></div>
