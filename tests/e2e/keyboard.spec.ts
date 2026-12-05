@@ -102,8 +102,12 @@ test.describe("command palette", () => {
   test("action: Copy email puts the address on the clipboard and says Copied", async ({ page }) => {
     await page.keyboard.press("Control+k");
     await palette(page).getByRole("combobox").fill("copy email");
+    const status = palette(page).getByRole("status");
+    await expect(status).toBeAttached();
+    expect(await status.evaluate((e) => getComputedStyle(e).display)).not.toBe("none");
+    await expect(status).toHaveText("");
     await page.keyboard.press("Enter");
-    await expect(palette(page).getByRole("status")).toHaveText("Copied");
+    await expect(status).toHaveText("Copied");
     const mail = await page.locator(".hero a[href^='mailto:']").getAttribute("href");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(mail!.replace("mailto:", ""));
   });

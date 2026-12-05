@@ -115,8 +115,12 @@ dialog.overlay::backdrop {
   color: var(--signal);
   font-size: var(--fs-12);
 }
+/* Stays rendered (never display: none) so screen readers keep the live region; collapsed when empty. */
 .pal-status:empty {
-  display: none;
+  padding: 0;
+  border: 0;
+  height: 0;
+  overflow: hidden;
 }
 .pal-foot {
   margin: 0;
