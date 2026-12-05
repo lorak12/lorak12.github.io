@@ -48,6 +48,15 @@ test.describe("desktop first screen", () => {
     await expect(detail).toBeInViewport();
   });
 
+  test("map cluster counts and key hints are not dimmed below AA", async ({ page }) => {
+    await page.goto("/en/");
+    const counts = page.locator("#map-root .cluster-label .n");
+    expect(await counts.count()).toBeGreaterThan(0);
+    for (const el of [...(await counts.all()), ...(await page.locator("#detail kbd").all())]) {
+      expect(await el.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+    }
+  });
+
   test("language switch goes to /pl/ and remembers the choice", async ({ page }) => {
     await page.goto("/en/");
     await page.locator("[data-lang-switch]").click();
