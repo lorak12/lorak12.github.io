@@ -205,10 +205,50 @@ test.describe("global shortcuts", () => {
     expect(popped).toBe(false);
   });
 
+  test("in list view l/c act on the focused row, not the hidden detail selection", async ({ page }) => {
+    await page.keyboard.press("g");
+    await expect(page.locator("#explore")).toHaveAttribute("data-view", "list");
+    await expect(page.locator("#detail")).toBeHidden();
+    await expect(page.locator("#detail")).toHaveAttribute("data-selected", "quizly");
+    let popped = false;
+    page.on("popup", () => (popped = true));
+    await page.locator('li[data-project="kira"] a.title').focus();
+    await page.keyboard.press("l");
+    await page.waitForTimeout(300);
+    expect(popped).toBe(false);
+    const live = page.waitForEvent("popup");
+    await page.locator('li[data-project="quizly"] a.title').focus();
+    await page.keyboard.press("l");
+    expect((await live).url()).toContain("quizly-pi.vercel.app");
+  });
+
+  test("Ctrl+K does not stack the palette on top of help", async ({ page }) => {
+    await page.keyboard.press("?");
+    await expect(help(page)).toBeVisible();
+    await page.keyboard.press("Control+k");
+    await page.waitForTimeout(200);
+    await expect(palette(page)).toBeHidden();
+    await expect(help(page)).toBeVisible();
+  });
+
+  test("Meta+K opens the palette too", async ({ page }) => {
+    await page.keyboard.press("Meta+k");
+    await expect(palette(page)).toBeVisible();
+  });
+
   test("shortcuts are inert while a dialog is open", async ({ page }) => {
     await page.keyboard.press("?");
     await expect(help(page)).toBeVisible();
     await page.keyboard.press("g");
     await expect(page.locator("#explore")).toHaveAttribute("data-view", "map");
   });
+});
+
+test("without JavaScript the header palette and help buttons are hidden", async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto("/en/");
+  await expect(page.locator("[data-open-palette]")).toBeHidden();
+  await expect(page.locator("[data-open-help]")).toBeHidden();
+  await ctx.close();
 });

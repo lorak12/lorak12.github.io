@@ -42,6 +42,7 @@ export default function ShortcutHelp({ labels }: { labels: HelpLabels }) {
     const onOpen = (e: Event) => open((e as CustomEvent<{ returnTo?: HTMLElement | null }>).detail?.returnTo);
     document.addEventListener("click", onClick);
     addEventListener("help:open", onOpen);
+    document.querySelectorAll<HTMLElement>("[data-open-help]").forEach((b) => (b.hidden = false));
     const off = bindShortcuts({ "?": () => !document.querySelector("dialog[open]") && open() });
     return () => {
       document.removeEventListener("click", onClick);

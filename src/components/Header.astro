@@ -20,10 +20,10 @@ const { lang, path } = Astro.props;
   </a>
   <div class="tools">
     <slot />
-    <button type="button" class="tool" data-open-palette aria-label={t(lang, "header.palette")} aria-keyshortcuts="Control+K Meta+K">
+    <button type="button" class="tool" data-open-palette hidden aria-label={t(lang, "header.palette")} aria-keyshortcuts="Control+K Meta+K">
       <Kbd>⌘K</Kbd>
     </button>
-    <button type="button" class="tool" data-open-help aria-label={t(lang, "header.help")} aria-keyshortcuts="?">
+    <button type="button" class="tool" data-open-help hidden aria-label={t(lang, "header.help")} aria-keyshortcuts="?">
       <Kbd>?</Kbd>
     </button>
     <LangSwitch lang={lang} path={path} />
@@ -91,6 +91,10 @@ const { lang, path } = Astro.props;
     color: var(--fg-muted);
     font: inherit;
     cursor: pointer;
+  }
+  /* Unhidden by the palette / help islands once they hydrate; without JS they do nothing. */
+  .tool[hidden] {
+    display: none;
   }
   .tool :global(.kbd) {
     border-color: transparent;

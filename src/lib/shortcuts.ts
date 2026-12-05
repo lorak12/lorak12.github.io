@@ -9,10 +9,8 @@ export function isTypingTarget(el: Element | null): boolean {
   return (el as HTMLElement).isContentEditable === true || el.hasAttribute?.("contenteditable") === true;
 }
 
-const isMac = () => /mac|iphone|ipad/i.test(globalThis.navigator?.platform ?? "");
-
 /**
- * Binds `map` on `target`. Keys: "mod+k" (mod = Meta on macOS, Ctrl elsewhere; works even while
+ * Binds `map` on `target`. Keys: "mod+k" (mod = Ctrl or Meta, on every OS; works even while
  * typing, and always prevents the browser default) or a plain key such as "/", "g", "?"
  * (ignored while typing or with Ctrl/Meta/Alt held). Matched events are preventDefault-ed.
  * Returns an unbind function.
@@ -24,7 +22,7 @@ export function bindShortcuts(
   const onKey = (e: KeyboardEvent) => {
     if (e.isComposing || typeof e.key !== "string") return;
     const key = e.key.toLowerCase();
-    const mod = isMac() ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
+    const mod = e.ctrlKey || e.metaKey;
     let fn: ((e: KeyboardEvent) => void) | undefined;
     if (mod && !e.altKey) fn = map[`mod+${key}`];
     else if (!e.ctrlKey && !e.metaKey && !e.altKey && !isTypingTarget(e.target as Element | null)) fn = map[key];

@@ -38,15 +38,15 @@ describe("bindShortcuts", () => {
     return { win, calls, off };
   };
 
-  it("mod is Ctrl off macOS and Meta on macOS, and prevents default", () => {
-    let s = setup();
-    expect(press(s.win, { key: "k", ctrlKey: true }).defaultPrevented).toBe(true);
-    press(s.win, { key: "k", metaKey: true });
-    expect(s.calls).toEqual(["k"]);
-    s = setup("MacIntel");
-    press(s.win, { key: "k", metaKey: true });
-    press(s.win, { key: "k", ctrlKey: true });
-    expect(s.calls).toEqual(["k"]);
+  it("mod is Ctrl or Meta on every OS, and prevents default", () => {
+    for (const platform of ["Win32", "MacIntel", "Linux x86_64"]) {
+      const s = setup(platform);
+      expect(press(s.win, { key: "k", ctrlKey: true }).defaultPrevented).toBe(true);
+      expect(press(s.win, { key: "k", metaKey: true }).defaultPrevented).toBe(true);
+      press(s.win, { key: "k", ctrlKey: true, altKey: true });
+      expect(s.calls).toEqual(["k", "k"]);
+      s.off();
+    }
   });
 
   it("mod+k fires while typing; plain keys do not", () => {

@@ -81,9 +81,21 @@ function toggleView() {
   explore.querySelector<HTMLElement>(`[data-view-set="${next}"]`)?.click();
 }
 
-/** L / C act on the detail panel's buttons or a project page's ([data-proof]); list rows carry their own links. */
-const openDetail = (action: "live" | "code") =>
-  document.querySelector<HTMLElement>(`#detail [data-action="${action}"], [data-proof] [data-action="${action}"]`)?.click();
+/**
+ * L / C: on the home page, the detail panel's link when the panel is rendered (map view or the
+ * mobile sheet), else the focused list row's link (nothing when no row has focus); on a project
+ * page, its [data-proof] link.
+ */
+const openDetail = (action: "live" | "code") => {
+  const sel = `[data-action="${action}"]`;
+  const detail = document.getElementById("detail");
+  const target = !detail
+    ? document.querySelector(`[data-proof] ${sel}`)
+    : detail.offsetParent !== null
+      ? detail.querySelector(sel)
+      : document.activeElement?.closest("[data-project]")?.querySelector(sel);
+  (target as HTMLElement | null | undefined)?.click();
+};
 
 export default function CommandPalette({ lang, labels, email, cvHref }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -113,8 +125,9 @@ export default function CommandPalette({ lang, labels, email, cvHref }: Props) {
       if ((e.target as Element).closest?.("[data-open-palette]")) open();
     };
     document.addEventListener("click", onClick);
+    document.querySelectorAll<HTMLElement>("[data-open-palette]").forEach((b) => (b.hidden = false));
     const off = bindShortcuts({
-      "mod+k": () => (ref.current?.open ? close() : open()),
+      "mod+k": () => (ref.current?.open ? close() : !dialogOpen() && open()),
       "/": () => !dialogOpen() && open(),
       g: () => !dialogOpen() && toggleView(),
       l: () => !dialogOpen() && openDetail("live"),
