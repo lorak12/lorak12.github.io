@@ -1,4 +1,5 @@
 ---
+import { STATUS_MARK } from "../lib/projectData";
 import Tag from "./Tag.astro";
 import { CLUSTERS } from "../lib/layout";
 import type { Project } from "../lib/projects";
@@ -13,7 +14,6 @@ interface Props {
   pitch: string;
 }
 const { project: p, lang, index, href, pitch } = Astro.props;
-const MARK = { live: "●", wip: "◐", archived: "○" } as const;
 ---
 
 <li class="row" data-project={p.slug} data-cluster={p.cluster}>
@@ -29,7 +29,7 @@ const MARK = { live: "●", wip: "◐", archived: "○" } as const;
     <span class="stack">{p.stack.join(" · ") || "—"}</span>
     <span class="year">{p.year ?? "—"}</span>
     <span class="status" data-status={p.status}>
-      <span aria-hidden="true">{MARK[p.status]}</span>
+      <span aria-hidden="true">{STATUS_MARK[p.status]}</span>
       {t(lang, `status.${p.status}`)}
     </span>
   </div>

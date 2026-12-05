@@ -12,6 +12,7 @@ import { LANGS, projectsSegment, type Lang } from "../../lib/lang";
 import { MAP_H, MAP_W, placeProjects } from "../../lib/layout";
 import { getProjects } from "../../lib/data";
 import { pickText } from "../../lib/projects";
+import type { ProjectData } from "../../lib/projectData";
 import { t } from "../../i18n/t";
 import { OWNER } from "../../../site.config.mjs";
 
@@ -55,7 +56,7 @@ const data = items.map(({ project: p, href, pitch, x, y }) => ({
   stack: p.stack,
   year: p.year,
   status: p.status,
-}));
+})) satisfies ProjectData[];
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
 const title = `${OWNER.name} — ${OWNER.role[lang]}`;
 ---

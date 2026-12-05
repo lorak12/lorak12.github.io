@@ -1,4 +1,5 @@
 ---
+import { STATUS_MARK } from "../lib/projectData";
 /**
  * Shared body of /en/projects/<slug>/ and /pl/projekty/<slug>/. Order on the page is the order a
  * recruiter needs it: what it is, Live/Code, a screenshot, then the story, then prev/next.
@@ -31,7 +32,6 @@ const prev = n > 1 ? projects[(index - 1 + n) % n] : null;
 const next = n > 1 ? projects[(index + 1) % n] : null;
 
 const pad = (v: number) => String(v).padStart(2, "0");
-const MARK = { live: "●", wip: "◐", archived: "○" } as const;
 const pitch = pickText(p.pitch, lang, p.description);
 
 // Long-form sections render only when their text resolves; without any, fall back to the
@@ -94,7 +94,7 @@ const shotAlt = t(lang, "project.shotAlt").replace("{title}", p.title);
           <div><dt>{t(lang, "detail.year")}</dt><dd>{p.year ?? "—"}</dd></div>
           <div>
             <dt>{t(lang, "detail.status")}</dt>
-            <dd><span aria-hidden="true">{MARK[p.status]}</span> {t(lang, `status.${p.status}`)}</dd>
+            <dd><span aria-hidden="true">{STATUS_MARK[p.status]}</span> {t(lang, `status.${p.status}`)}</dd>
           </div>
         </dl>
       </header>

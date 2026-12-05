@@ -5,6 +5,7 @@ import Tag from "./Tag.astro";
 import { CLUSTERS, MAP_H, MAP_W } from "../lib/layout";
 import type { Project } from "../lib/projects";
 import type { Lang } from "../lib/lang";
+import { STATUS_MARK } from "../lib/projectData";
 import { t } from "../i18n/t";
 
 interface Props {
@@ -18,7 +19,6 @@ interface Props {
   y: number;
 }
 const { project: p, lang, href, pitch, index, total, x, y } = Astro.props;
-const MARK = { live: "●", wip: "◐", archived: "○" } as const;
 const pad = (n: number) => String(n).padStart(2, "0");
 const coord = (v: number, max: number) => (v / max).toFixed(2);
 const statusLabels = JSON.stringify({
@@ -61,7 +61,7 @@ const statusLabels = JSON.stringify({
       <div>
         <dt>{t(lang, "detail.status")}</dt>
         <dd>
-          <span aria-hidden="true" data-d="mark">{MARK[p.status]}</span>{" "}<span data-d="status">{t(lang, `status.${p.status}`)}</span>
+          <span aria-hidden="true" data-d="mark">{STATUS_MARK[p.status]}</span>{" "}<span data-d="status">{t(lang, `status.${p.status}`)}</span>
         </dd>
       </div>
     </dl>
@@ -96,29 +96,13 @@ const statusLabels = JSON.stringify({
 </aside>
 
 <script>
-  import { CLUSTERS, MAP_H, MAP_W, type ClusterId } from "../lib/layout";
+  import { CLUSTERS, MAP_H, MAP_W } from "../lib/layout";
+  import { STATUS_MARK, type ProjectData } from "../lib/projectData";
 
-  interface Item {
-    slug: string;
-    title: string;
-    pitch: string;
-    cluster: ClusterId;
-    x: number;
-    y: number;
-    live: string | null;
-    code: string | null;
-    href: string;
-    flagship: boolean;
-    stack: string[];
-    year: number | null;
-    status: "live" | "wip" | "archived";
-  }
-
-  const MARK = { live: "●", wip: "◐", archived: "○" } as const;
   const aside = document.getElementById("detail");
   const raw = document.getElementById("projects-data")?.textContent;
   if (aside && raw) {
-    const items: Item[] = JSON.parse(raw);
+    const items: ProjectData[] = JSON.parse(raw);
     const statusLabels = JSON.parse(aside.dataset.statusLabels ?? "{}");
     const lang = document.documentElement.lang === "pl" ? "pl" : "en";
     const pad = (n: number) => String(n).padStart(2, "0");
@@ -141,7 +125,7 @@ const statusLabels = JSON.stringify({
       field("pitch").hidden = !p.pitch;
       text("stack", p.stack.join(" · ") || "—");
       text("year", p.year == null ? "—" : String(p.year));
-      text("mark", MARK[p.status]);
+      text("mark", STATUS_MARK[p.status]);
       text("status", statusLabels[p.status] ?? p.status);
       const open = field("open");
       open.setAttribute("href", p.href);

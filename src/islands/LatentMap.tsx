@@ -8,20 +8,13 @@
  */
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { CLUSTERS, GRID, MAP_H, MAP_W, clusterRings, labelCard, type ClusterId } from "../lib/layout";
+import { CLUSTERS, GRID, MAP_H, MAP_W, clusterRings, labelCard } from "../lib/layout";
+import type { ProjectData } from "../lib/projectData";
 import { nearestInDirection, type Dir } from "../lib/nav";
 import type { Lang } from "../lib/lang";
 import "./LatentMap.css";
 
-interface Dot {
-  slug: string;
-  title: string;
-  cluster: ClusterId;
-  x: number;
-  y: number;
-  href: string;
-  flagship: boolean;
-}
+type Dot = ProjectData;
 
 interface Props {
   lang: Lang;

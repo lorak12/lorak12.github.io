@@ -6,16 +6,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { bindShortcuts } from "../lib/shortcuts";
 import { localizedPath, otherLang, type Lang } from "../lib/lang";
+import type { ProjectData } from "../lib/projectData";
 import "./overlay.css";
 
-interface Project {
-  slug: string;
-  title: string;
-  pitch: string;
-  href: string;
-  stack: string[];
-  year: number | null;
-}
+type Project = ProjectData;
 
 export interface PaletteLabels {
   label: string;
