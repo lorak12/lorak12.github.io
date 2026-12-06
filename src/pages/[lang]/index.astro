@@ -8,19 +8,17 @@ import AiFlowCard from "../../components/AiFlowCard.astro";
 import HeatmapCard from "../../components/HeatmapCard.astro";
 import NowCard from "../../components/NowCard.astro";
 import StackCard from "../../components/StackCard.astro";
-import AskKarol, { type AskLabels } from "../../islands/AskKarol";
+import AskKarol from "../../islands/AskKarol";
 import { LANGS, projectsSegment, type Lang } from "../../lib/lang";
 import { getProjects } from "../../lib/data";
 import { pickText } from "../../lib/projects";
 import { loadContributions } from "../../lib/contributions";
-import { buildKnowledge } from "../../lib/knowledge";
+import { askItems, askLabels } from "../../lib/askProps";
 import { nowProjects, topStack } from "../../lib/stack";
 import { lastTileSpan } from "../../lib/grid";
 import contributionsCache from "../../data/contributions.cache.json";
 import type { ProjectData } from "../../lib/projectData";
 import { t } from "../../i18n/t";
-import en from "../../i18n/en.json";
-import pl from "../../i18n/pl.json";
 import { GITHUB_USER, OWNER } from "../../../site.config.mjs";
 
 export function getStaticPaths() {
@@ -56,31 +54,8 @@ const gridStyle = `--last-md:${lastTileSpan(tiles(2), 2, lastBase)};--last-lg:${
 const tail = 1 + projects.length + 1;
 
 // Ask card: keyword-fallback data for this language only (keeps the island props small).
-const knowledge = buildKnowledge({
-  owner: OWNER,
-  about: { en: en["about.body"], pl: pl["about.body"] },
-  cv: "",
-  projects,
-  githubUser: GITHUB_USER,
-});
-const askItems = knowledge.items.map((i) => ({
-  ...i,
-  answer: { en: lang === "en" ? i.answer.en : "", pl: lang === "pl" ? i.answer.pl : "" },
-}));
-const askLabels: AskLabels = {
-  title: t(lang, "ask.title"),
-  intro: t(lang, "ask.intro"),
-  label: t(lang, "ask.label"),
-  placeholder: t(lang, "ask.placeholder"),
-  send: t(lang, "ask.send"),
-  clear: t(lang, "ask.clear"),
-  suggestions: t(lang, "ask.suggestions"),
-  sources: t(lang, "ask.sources"),
-  thinking: t(lang, "ask.thinking"),
-  offline: t(lang, "ask.offline"),
-  you: t(lang, "ask.you"),
-  hint: t(lang, "ask.hint"),
-};
+const askItemsData = askItems(projects, lang);
+const askLabelsData = askLabels(lang);
 const askSuggestions = [t(lang, "ask.s1"), t(lang, "ask.s2"), t(lang, "ask.s3")];
 
 // Serialised once for client scripts (palette, later the Ask card); `<` escaped so it can't close the tag.
@@ -142,7 +117,7 @@ const marked = split(mid).map((w, k) => ({ w, k: lead.length + k }));
           ) : (
             <div id="card-grid" class="grid" style={gridStyle}>
               <section class="ask-tile" data-card="ask" data-fx style="--i:0" aria-labelledby="ask-title">
-                <AskKarol client:visible lang={lang} labels={askLabels} suggestions={askSuggestions} items={askItems} />
+                <AskKarol client:visible lang={lang} labels={askLabelsData} suggestions={askSuggestions} items={askItemsData} />
               </section>
               {items.slice(0, AFTER).map((it, i) => (
                 <ProjectCard project={it.project} lang={lang} href={it.href} index={i + 1} />
