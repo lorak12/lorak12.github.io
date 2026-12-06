@@ -116,7 +116,7 @@ const marked = split(mid).map((w, k) => ({ w, k: lead.length + k }));
             <EmptyState lang={lang} />
           ) : (
             <div id="card-grid" class="grid" style={gridStyle}>
-              <section class="ask-tile" data-card="ask" data-fx style="--i:0" aria-labelledby="ask-title">
+              <section id="ask" class="ask-tile" data-card="ask" data-fx style="--i:0" aria-labelledby="ask-title">
                 <AskKarol client:visible lang={lang} labels={askLabelsData} suggestions={askSuggestions} items={askItemsData} />
               </section>
               {items.slice(0, AFTER).map((it, i) => (

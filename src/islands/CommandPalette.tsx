@@ -147,7 +147,8 @@ export default function CommandPalette({ lang, labels, email, cvHref }: Props) {
                 close();
                 const input = askInput();
                 input?.focus();
-                input?.scrollIntoView({ block: "center", behavior: "smooth" });
+                const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                input?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
               },
             }
           : { href: `/${lang}/#ask` }),

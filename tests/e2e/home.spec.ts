@@ -140,3 +140,8 @@ test("home HTML ends with </html>", async ({ request }) => {
     expect(html.endsWith("</html>")).toBe(true);
   }
 });
+
+test("the Ask tile carries the #ask anchor the palette links to", async ({ page }) => {
+  await page.goto("/en/");
+  await expect(page.locator("section#ask.ask-tile")).toHaveCount(1);
+});
