@@ -163,3 +163,11 @@ test.describe("mobile", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 });
+
+test("a 200 answer that is empty once markers are stripped falls back", async ({ page }) => {
+  await page.route("**/api/chat", stream("  [[kira]] " + trailer(["kira"])));
+  await ready(page);
+  await ask(page, "What is your favourite colour?");
+  await expect(answer(page)).toContainText("The assistant is unavailable right now");
+  await expect(page.locator("#card-grid [data-state]")).toHaveCount(0);
+});

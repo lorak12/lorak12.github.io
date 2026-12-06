@@ -2,7 +2,7 @@
  * "Ask Karol": a one-question assistant card that streams from POST /api/chat and drives the page.
  * Answer sources light up their project cards through window events ("ask:sources" / "ask:clear",
  * wired in src/scripts/highlight.ts). Any network error, non-OK status or stream without its trailer
- * falls back to a client-side keyword answer. Server-rendered (and without JS) it shows the
+ * falls back to a client-side keyword answer, and so does a 200 whose answer text is empty. Server-rendered (and without JS) it shows the
  * suggestions as plain text; the form only appears once the island is live.
  */
 import { useEffect, useRef, useState } from "preact/hooks";
@@ -147,7 +147,9 @@ export default function AskKarol({ lang, labels, suggestions, scope, items }: Pr
       full += decoder.decode();
       const { text, trailer } = splitStream(full);
       if (!trailer) throw new Error("chat: stream ended without its trailer");
-      finish(clean(text).trim(), trailer.sources, trailer.fallback);
+      const final = clean(text).trim();
+      if (!final) throw new Error("chat: empty answer");
+      finish(final, trailer.sources, trailer.fallback);
     } catch {
       if (ctrl.signal.aborted) return;
       const fb = fallbackAnswer(q, items, lang);
