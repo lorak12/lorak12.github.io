@@ -62,6 +62,8 @@ git add src/data/repos.cache.json && git commit -m "chore: refresh repo cache"
 | `why` | `{ en, pl }` | Project page: why it exists. |
 | `how` | `{ en, pl }` | Project page: how it works. |
 | `learned` | `{ en, pl }` | Project page: what you learned. |
+| `limitations` | `{ en, pl }` | Project page: honest limits and known gaps. |
+| `ai` | `{ en, pl }` | Project page: what AI did vs what you did. Section hidden when empty. |
 | `cluster` | `llm` \| `games` \| `tools` \| `web` \| `other` | Map cluster. Defaults from repo topics, else `other`. |
 | `pos` | `[x, y]` | Pin the project at exact map coordinates (the map is about 1000 x 600). |
 | `live` | URL | Live link. Overrides repo `homepage`, then `https://lorak12.github.io/<repo>/` if the repo has Pages. |
