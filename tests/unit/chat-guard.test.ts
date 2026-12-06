@@ -46,4 +46,13 @@ describe("rate limiter", () => {
     t = 1001;
     expect(rl.allow("a")).toBe(true);
   });
+  it("does not retain idle keys", () => {
+    let t = 0;
+    const rl = createRateLimiter({ limit: 2, windowMs: 1000, now: () => t });
+    for (let i = 0; i < 50; i++) rl.allow(`k${i}`);
+    expect(rl.size()).toBe(50);
+    t = 5000;
+    rl.allow("fresh");
+    expect(rl.size()).toBe(1);
+  });
 });

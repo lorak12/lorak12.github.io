@@ -79,3 +79,8 @@ export function buildKnowledge(input: KnowledgeInput): Knowledge {
 
   return { text: sections.join("\n\n") + "\n", slugs: projects.map((p) => p.slug), items };
 }
+
+/** Removes `<!-- ... -->` HTML comments (single or multi-line). */
+export function stripHtmlComments(text: string): string {
+  return text.replace(/<!--[\s\S]*?-->/g, "");
+}

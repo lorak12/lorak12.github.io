@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildKnowledge } from "../../src/lib/knowledge";
+import { buildKnowledge, stripHtmlComments } from "../../src/lib/knowledge";
 import type { Project } from "../../src/lib/projects";
 
 const project = (o: Partial<Project> = {}): Project => ({
@@ -54,5 +54,15 @@ describe("buildKnowledge", () => {
     const item = buildKnowledge(input()).items[0];
     expect(item.keywords).toEqual(expect.arrayContaining(["typescript", "preact", "quizly"]));
     expect(item.answer.pl).toContain("Aplikacja quizowa");
+  });
+});
+
+describe("stripHtmlComments", () => {
+  it("removes single and multi-line comments", () => {
+    expect(stripHtmlComments("<!-- only a note -->").trim()).toBe("");
+    expect(stripHtmlComments("a <!-- x --> b\n<!--\nmulti\n-->c")).toBe("a  b\nc");
+  });
+  it("leaves plain text alone", () => {
+    expect(stripHtmlComments("# CV\nhello")).toBe("# CV\nhello");
   });
 });

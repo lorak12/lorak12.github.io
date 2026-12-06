@@ -29,12 +29,19 @@ export interface RateLimiter {
   allow(key: string): boolean;
 }
 
-export function createRateLimiter(opts: { limit: number; windowMs: number; now?: () => number }): RateLimiter {
+export function createRateLimiter(opts: {
+  limit: number;
+  windowMs: number;
+  now?: () => number;
+}): RateLimiter & { size(): number } {
   const now = opts.now ?? Date.now;
   const hits = new Map<string, number[]>();
   return {
     allow(key) {
       const t = now();
+      for (const [k, list] of hits) {
+        if (list.every((h) => t - h >= opts.windowMs)) hits.delete(k);
+      }
       const recent = (hits.get(key) ?? []).filter((h) => t - h < opts.windowMs);
       if (recent.length >= opts.limit) {
         hits.set(key, recent);
@@ -44,5 +51,6 @@ export function createRateLimiter(opts: { limit: number; windowMs: number; now?:
       hits.set(key, recent);
       return true;
     },
+    size: () => hits.size,
   };
 }

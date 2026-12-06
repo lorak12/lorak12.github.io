@@ -12,6 +12,10 @@ describe("fallbackAnswer", () => {
     expect(fallbackAnswer("what about LLM?", items, "en")).toEqual({ text: "Kira: an LLM thing", sources: ["kira"] });
     expect(fallbackAnswer("a llm", items, "pl")).toEqual({ text: "Kira: rzecz LLM", sources: ["kira"] });
   });
+  it("lower-cases keywords before matching", () => {
+    const upper: KnowledgeItem[] = [{ ...items[0], keywords: ["LLM"] }];
+    expect(fallbackAnswer("what about llm?", upper, "en").sources).toEqual(["kira"]);
+  });
   it("generic line when nothing matches", () => {
     for (const lang of ["en", "pl"] as const) {
       const r = fallbackAnswer("weather?", items, lang);

@@ -16,7 +16,7 @@ export function fallbackAnswer(
   let best: KnowledgeItem | null = null;
   let bestScore = 0;
   for (const item of items) {
-    const score = item.keywords.filter((k) => k && msg.includes(k)).length;
+    const score = item.keywords.filter((k) => k && msg.includes(k.toLowerCase())).length;
     if (score > bestScore) {
       best = item;
       bestScore = score;
