@@ -69,6 +69,13 @@ export default function AskKarol({ lang, labels, suggestions, scope, items }: Pr
   useEffect(() => setLive(true), []);
   useEffect(() => () => ctrlRef.current?.abort(), []);
 
+  // Arriving from the palette's "Ask Karol" on another page (/{lang}/#ask): focus the input.
+  useEffect(() => {
+    if (!live || location.hash !== "#ask") return;
+    history.replaceState(null, "", location.pathname + location.search);
+    inputRef.current?.focus();
+  }, [live]);
+
   // Disabling the input drops its focus; hand it back once the answer is in.
   useEffect(() => {
     if (status !== "streaming" && refocusRef.current) {

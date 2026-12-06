@@ -7,11 +7,8 @@ export interface HelpLabels {
   title: string;
   close: string;
   palette: string;
-  nav: string;
-  open: string;
   live: string;
   code: string;
-  toggle: string;
   help: string;
   esc: string;
 }
@@ -61,19 +58,8 @@ export default function ShortcutHelp({ labels }: { labels: HelpLabels }) {
       </>,
       labels.palette,
     ],
-    [
-      <>
-        <Key>←</Key>
-        <Key>↑</Key>
-        <Key>→</Key>
-        <Key>↓</Key>
-      </>,
-      labels.nav,
-    ],
-    [<Key>Enter</Key>, labels.open],
     [<Key>L</Key>, labels.live],
     [<Key>C</Key>, labels.code],
-    [<Key>G</Key>, labels.toggle],
     [<Key>?</Key>, labels.help],
     [<Key>Esc</Key>, labels.esc],
   ];

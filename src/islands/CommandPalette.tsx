@@ -1,7 +1,7 @@
 /**
- * Command palette (Ctrl/Cmd+K or "/"), mounted on every page, plus the page-level shortcuts that
- * act on the home page (G toggles map/list, L/C open the selected project's live/code link).
- * Projects come from #projects-data when the page has it; otherwise only Actions are offered.
+ * Command palette (Ctrl/Cmd+K or "/"), mounted on every page, plus the L/C shortcuts that open a
+ * project page's live/code link. Projects come from #projects-data when the page has it; otherwise
+ * only Actions are offered. "Ask Karol" focuses the chat input, or goes to /{lang}/#ask without one.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { bindShortcuts } from "../lib/shortcuts";
@@ -18,7 +18,7 @@ export interface PaletteLabels {
   hint: string;
   projects: string;
   actions: string;
-  toggle: string;
+  ask: string;
   switchLang: string;
   cv: string;
   email: string;
@@ -73,29 +73,11 @@ const readProjects = (): Project[] => {
 /** Opens another dialog/page-level thing only when no dialog is already showing. */
 const dialogOpen = () => !!document.querySelector("dialog[open]");
 
-/** Same path as the visible toggle, so it counts as an explicit user choice. */
-function toggleView() {
-  const explore = document.getElementById("explore");
-  if (!explore) return;
-  const next = explore.dataset.view === "map" ? "list" : "map";
-  explore.querySelector<HTMLElement>(`[data-view-set="${next}"]`)?.click();
-}
+/** L / C: a project page's [data-proof] link (no-op elsewhere). */
+const openDetail = (action: "live" | "code") =>
+  document.querySelector<HTMLElement>(`[data-proof] [data-action="${action}"]`)?.click();
 
-/**
- * L / C: on the home page, the detail panel's link when the panel is rendered (map view or the
- * mobile sheet), else the focused list row's link (nothing when no row has focus); on a project
- * page, its [data-proof] link.
- */
-const openDetail = (action: "live" | "code") => {
-  const sel = `[data-action="${action}"]`;
-  const detail = document.getElementById("detail");
-  const target = !detail
-    ? document.querySelector(`[data-proof] ${sel}`)
-    : detail.offsetParent !== null
-      ? detail.querySelector(sel)
-      : document.activeElement?.closest("[data-project]")?.querySelector(sel);
-  (target as HTMLElement | null | undefined)?.click();
-};
+const askInput = () => document.querySelector<HTMLInputElement>("[data-ask-input]");
 
 export default function CommandPalette({ lang, labels, email, cvHref }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -129,10 +111,8 @@ export default function CommandPalette({ lang, labels, email, cvHref }: Props) {
     const off = bindShortcuts({
       "mod+k": () => (ref.current?.open ? close() : !dialogOpen() && open()),
       "/": () => !dialogOpen() && open(),
-      g: () => !dialogOpen() && toggleView(),
-      // The mobile detail sheet shows Live/Code with their key hints, so L/C still work over it.
-      l: () => !document.querySelector("dialog[open]:not([data-sheet])") && openDetail("live"),
-      c: () => !document.querySelector("dialog[open]:not([data-sheet])") && openDetail("code"),
+      l: () => !dialogOpen() && openDetail("live"),
+      c: () => !dialogOpen() && openDetail("code"),
     });
     return () => {
       document.removeEventListener("click", onClick);
@@ -143,7 +123,7 @@ export default function CommandPalette({ lang, labels, email, cvHref }: Props) {
   const options = useMemo<Option[]>(() => {
     if (typeof location === "undefined") return []; // SSR: the dialog renders closed and empty
     const q = query.trim().toLowerCase();
-    const hasView = typeof document !== "undefined" && !!document.getElementById("explore");
+    const hasAsk = typeof document !== "undefined" && !!askInput();
     const toLang = otherLang(lang);
     const projectOpts: Option[] = projects
       .filter((p) => matchProject(p, query))
@@ -155,7 +135,23 @@ export default function CommandPalette({ lang, labels, email, cvHref }: Props) {
         href: p.href,
       }));
     const actionOpts: Option[] = [
-      hasView && { id: "pal-a-toggle", kind: "action", label: labels.toggle, run: toggleView },
+      {
+        id: "pal-a-ask",
+        kind: "action",
+        label: labels.ask,
+        // Without a chat on this page, go to the home, whose Ask card focuses itself on "#ask".
+        ...(hasAsk
+          ? {
+              run: () => {
+                opener.current = null; // focus goes to the chat, not back to the trigger
+                close();
+                const input = askInput();
+                input?.focus();
+                input?.scrollIntoView({ block: "center", behavior: "smooth" });
+              },
+            }
+          : { href: `/${lang}/#ask` }),
+      },
       { id: "pal-a-lang", kind: "action", label: labels.switchLang, href: localizedPath(location.pathname, toLang) },
       { id: "pal-a-cv", kind: "action", label: labels.cv, href: cvHref, download: true },
       {
