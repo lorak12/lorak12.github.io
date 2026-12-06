@@ -10,7 +10,7 @@ const knowledge = loadKnowledge(join(process.cwd(), "api", "_knowledge.json"));
 
 // Without knowledge the model would answer from nothing, so serve the static fallback instead.
 const hasKey = !!process.env.ANTHROPIC_API_KEY && knowledge.items.length > 0;
-const client = hasKey ? new Anthropic() : null;
+const client = hasKey ? new Anthropic({ timeout: 20_000, maxRetries: 1 }) : null;
 const model = process.env.CHAT_MODEL ?? "claude-haiku-5-5";
 
 const handler = createChatHandler({
@@ -21,7 +21,9 @@ const handler = createChatHandler({
     const stream = client!.messages.stream({
       model,
       max_tokens: maxTokens,
-      system,
+      // Haiku 5.5 thinks adaptively by default and thinking tokens eat the max_tokens cap: switch it off.
+      thinking: { type: "disabled" },
+      system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content: message }],
     });
     for await (const event of stream) {
