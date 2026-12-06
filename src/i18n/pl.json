@@ -106,5 +106,20 @@
   "heat.title": "GitHub",
   "heat.summary": "wkładów w ostatnich 26 tygodniach",
   "now.title": "Teraz",
-  "stack.title": "Stos"
+  "stack.title": "Stos",
+  "ask.title": "Zapytaj Karola",
+  "ask.intro": "Zapytaj o moje projekty, o to, jak używam AI, albo jak pracuję. Odpowiedzi pochodzą z tej strony i wskazują pasujące projekty.",
+  "ask.label": "Zadaj pytanie o Karola",
+  "ask.placeholder": "Zapytaj o cokolwiek…",
+  "ask.send": "Wyślij",
+  "ask.clear": "Wyczyść",
+  "ask.suggestions": "Na przykład",
+  "ask.sources": "Źródła",
+  "ask.thinking": "Myślę…",
+  "ask.offline": "Odpowiedź offline, dopasowana po słowach kluczowych.",
+  "ask.you": "Ty",
+  "ask.hint": "Enter wysyła, Esc czyści podświetlenie.",
+  "ask.s1": "Który projekt pokazuje, jak używasz LLM-ów?",
+  "ask.s2": "Jaka jest Twoja najmocniejsza praca front-endowa?",
+  "ask.s3": "Czy jesteś dostępny do pracy zdalnej?"
 }

@@ -106,5 +106,20 @@
   "heat.title": "GitHub",
   "heat.summary": "contributions in the last 26 weeks",
   "now.title": "Now",
-  "stack.title": "Stack"
+  "stack.title": "Stack",
+  "ask.title": "Ask Karol",
+  "ask.intro": "Ask about my projects, how I use AI or how I work. Answers come from this site and point at the matching projects.",
+  "ask.label": "Ask a question about Karol",
+  "ask.placeholder": "Ask anything about Karol…",
+  "ask.send": "Send",
+  "ask.clear": "Clear",
+  "ask.suggestions": "Try asking",
+  "ask.sources": "Sources",
+  "ask.thinking": "Thinking…",
+  "ask.offline": "Offline answer, matched by keywords.",
+  "ask.you": "You",
+  "ask.hint": "Enter sends, Esc clears the highlight.",
+  "ask.s1": "Which project shows how you use LLMs?",
+  "ask.s2": "What's your strongest front-end work?",
+  "ask.s3": "Are you available for remote work?"
 }
