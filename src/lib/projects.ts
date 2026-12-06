@@ -13,6 +13,8 @@ export interface CurationEntry {
   why?: LocalText;
   how?: LocalText;
   learned?: LocalText;
+  limitations?: LocalText;
+  ai?: LocalText;
   cluster?: ClusterId;
   pos?: [number, number];
   /** `false` hides the repo homepage / Pages link (e.g. a demo that is down). */
@@ -36,6 +38,8 @@ export interface Project {
   why: LocalText;
   how: LocalText;
   learned: LocalText;
+  limitations: LocalText;
+  ai: LocalText;
   description: string;
   topics: string[];
   cluster: ClusterId;
@@ -53,6 +57,11 @@ export interface Project {
 /** Requested language, then English, then the fallback (GitHub description). */
 export function pickText(t: LocalText, lang: Lang, fallback: string): string {
   return t[lang] || t.en || fallback;
+}
+
+/** True when the project has any AI-involvement text (either language). */
+export function hasAi(p: Project): boolean {
+  return Boolean(p.ai.en || p.ai.pl);
 }
 
 /** Live link order: curation `live` (`false` = none) > repo homepage > GitHub Pages > none. */
@@ -78,6 +87,8 @@ function build(slug: string, repo: Repo | null, entry: CurationEntry, user: stri
     why: entry.why ?? {},
     how: entry.how ?? {},
     learned: entry.learned ?? {},
+    limitations: entry.limitations ?? {},
+    ai: entry.ai ?? {},
     description: repo?.description ?? "",
     topics,
     cluster: entry.cluster ?? (repo ? clusterFor(topics) : "other"),

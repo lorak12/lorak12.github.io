@@ -1,5 +1,5 @@
 // Single source of truth for site-wide constants. Nothing else hardcodes these.
-export const SITE_URL = "https://lorak12.github.io";
+export const SITE_URL = process.env.SITE_URL ?? "https://lorak12.vercel.app";
 export const GITHUB_USER = "lorak12";
 export const TOPIC = "portfolio";
 

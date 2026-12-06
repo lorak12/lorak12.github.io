@@ -1,21 +1,23 @@
 ---
 /**
- * Shared body of /en/projects/<slug>/ and /pl/projekty/<slug>/. Order on the page is the order a
- * recruiter needs it: what it is, Live/Code, a screenshot, then the story, then prev/next.
+ * Shared body of /en/projects/<slug>/ and /pl/projekty/<slug>/, laid out like a Hugging Face model
+ * page: `owner / title` with tag chips, a "model card" (description, evaluations, limitations, how AI
+ * was used; each only when its text resolves) and a right rail with an inference widget scoped to
+ * this project plus a specs box. Code / Live sit in the header so they are reachable first on mobile.
  */
 import Base from "../layouts/Base.astro";
-import { STATUS_MARK } from "../lib/projectData";
-import Button from "./Button.astro";
 import Kbd from "./Kbd.astro";
-import Tag from "./Tag.astro";
-import SectionLabel from "./SectionLabel.astro";
 import Placeholder from "./Placeholder.astro";
+import AskKarol from "../islands/AskKarol";
 import { getProjects } from "../lib/data";
-import { pickText, type Project } from "../lib/projects";
+import { hasAi, pickText, type Project } from "../lib/projects";
+import { STATUS_MARK } from "../lib/projectData";
 import { CLUSTERS } from "../lib/layout";
+import { thumbStyle } from "../lib/thumb";
+import { askItems, askLabels } from "../lib/askProps";
 import { projectsSegment, type Lang } from "../lib/lang";
 import { t, type Key } from "../i18n/t";
-import { GITHUB_USER, OWNER } from "../../site.config.mjs";
+import { OWNER } from "../../site.config.mjs";
 
 interface Props {
   lang: Lang;
@@ -30,132 +32,246 @@ const n = projects.length;
 const href = (q: Project) => `/${lang}/${projectsSegment(lang)}/${q.slug}/`;
 const prev = n > 1 ? projects[(index - 1 + n) % n] : null;
 const next = n > 1 ? projects[(index + 1) % n] : null;
-
 const pad = (v: number) => String(v).padStart(2, "0");
-const pitch = pickText(p.pitch, lang, p.description);
+/** A translation with the project title filled in. */
+const tt = (key: Key) => t(lang, key).replaceAll("{title}", p.title);
 
-// Long-form sections render only when their text resolves; without any, fall back to the
-// GitHub description (unless the pitch already shows it) and topics.
+// "karol-stroz": the owner's name as a lowercase, ASCII handle (HF style).
+const handle = OWNER.name
+  .normalize("NFD")
+  .replace(/[̀-ͯ]/g, "")
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, "-")
+  .replace(/^-|-$/g, "");
+
+const text = (v: Project["why"]) => pickText(v, lang, "").trim();
+const pitch = pickText(p.pitch, lang, p.description).trim();
+const why = text(p.why);
+const how = text(p.how);
+const learned = text(p.learned);
+const limitations = text(p.limitations);
+const ai = text(p.ai);
+
+// Sections in model-card order; each renders only when its text resolves.
 const sections = (
   [
-    ["why", "project.why"],
-    ["how", "project.how"],
-    ["learned", "project.learned"],
+    { id: "description", label: "project.description", show: !!(pitch || why || how) },
+    { id: "evaluations", label: "project.evaluations", show: !!learned },
+    { id: "limitations", label: "project.limitations", show: !!limitations },
+    { id: "ai", label: "project.ai", show: !!ai },
   ] as const
-)
-  .map(([k, label]) => ({ label: label as Key, text: pickText(p[k], lang, "") }))
-  .filter((s) => s.text.trim() !== "");
-const about = sections.length === 0 && p.description && p.description !== pitch ? p.description : "";
-const topics = sections.length === 0 ? p.topics : [];
+).filter((s) => s.show);
+const anchor = (id: string) => `mc-${id}`;
+
+const thumb = thumbStyle(p.slug, p.cluster);
+const status = t(lang, `status.${p.status}`);
+
+const labels = askLabels(lang, {
+  title: tt("project.ask.title"),
+  intro: tt("project.ask.intro"),
+  label: tt("project.ask.label"),
+  placeholder: tt("project.ask.placeholder"),
+  hint: t(lang, "project.ask.hint"),
+});
+const suggestions = [tt("project.ask.s1"), tt("project.ask.s2"), tt("project.ask.s3")];
+const items = askItems(projects, lang);
 
 const path = href(p);
 const title = `${p.title} — ${OWNER.name}`;
 const description = pitch || `${p.title} — ${OWNER.name}, ${OWNER.role[lang]}`;
-const shotAlt = t(lang, "project.shotAlt").replace("{title}", p.title);
+const shotAlt = tt("project.shotAlt");
 ---
 
 <Base lang={lang} title={title} description={description} path={path}>
-  <main id="main" class="page">
-    <article class="project" aria-labelledby="project-title">
-      <header class="intro">
-        <nav class="crumb" aria-label={t(lang, "nav.breadcrumb")}>
-          <a href={`/${lang}/`}>{GITHUB_USER}</a><span class="slash" aria-hidden="true">/</span><a
-            href={`/${lang}/#explore`}>latent-space</a
-          ><span class="slash" aria-hidden="true">/</span><span aria-current="page">{p.slug}</span>
-        </nav>
-        <div class="lead">
-          <p class="where">
-            <Tag>{CLUSTERS[p.cluster].label[lang]}</Tag>
-            <span class="count">{pad(index + 1)} / {pad(n)}</span>
-          </p>
-          <h1 id="project-title">
-            {p.title}{p.flagship && <span class="star" aria-hidden="true">★</span>}
-          </h1>
-          {pitch && <p class="pitch">{pitch}</p>}
-          {
-            (p.live || p.code) && (
-              <div class="actions" data-proof>
-                {p.live && (
-                  <Button href={p.live} variant="primary" action="live" external>
-                    <span aria-hidden="true">▶</span> {t(lang, "project.live")} <Kbd>L</Kbd>
-                  </Button>
-                )}
-                {p.code && (
-                  <Button href={p.code} action="code" external>
-                    <span aria-hidden="true">↗</span> {t(lang, "project.code")} <Kbd>C</Kbd>
-                  </Button>
-                )}
-              </div>
-            )
-          }
-        </div>
-        <dl class="facts">
-          <div><dt>{t(lang, "detail.stack")}</dt><dd>{p.stack.join(" · ") || "—"}</dd></div>
-          <div><dt>{t(lang, "detail.year")}</dt><dd>{p.year ?? "—"}</dd></div>
-          <div>
-            <dt>{t(lang, "detail.status")}</dt>
-            <dd><span aria-hidden="true">{STATUS_MARK[p.status]}</span> {t(lang, `status.${p.status}`)}</dd>
+  <main
+    id="main"
+    class="page"
+    data-has-limitations={String(!!limitations)}
+    data-has-ai={String(!!ai)}
+  >
+    <article class="model" aria-labelledby="project-title">
+      <header class="head">
+        <div class="ident">
+          <span class="avatar" style={thumb} aria-hidden="true"><span>{p.title.charAt(0)}</span></span>
+          <div class="path">
+            <a data-owner href={`/${lang}/`} aria-label={`${handle} — ${t(lang, "nav.home")}`}>{handle}</a>
+            <span class="slash" aria-hidden="true">/</span>
+            <h1 id="project-title">{p.title}</h1>
           </div>
-        </dl>
+        </div>
+
+        <ul class="chips tags">
+          <li class="chip chip-status" data-status={p.status}>{status}</li>
+          {p.flagship && <li class="chip chip-flag"><span aria-hidden="true">★</span> {t(lang, "card.flagship")}</li>}
+          <li class="chip chip-cluster">{CLUSTERS[p.cluster].label[lang]}</li>
+          {p.year && <li class="chip">{p.year}</li>}
+          {hasAi(p) && <li class="chip chip-ai">{t(lang, "card.ai")}</li>}
+          {p.stack.map((s) => <li class="chip">{s}</li>)}
+        </ul>
+
+        {
+          (p.live || p.code) && (
+            <div class="use" data-proof aria-label={t(lang, "project.use")} role="group">
+              {p.live && (
+                <a class="btn btn-live" href={p.live} data-action="live" target="_blank" rel="noopener noreferrer">
+                  <span aria-hidden="true">▶</span> {t(lang, "project.live")}
+                  <Kbd>L</Kbd>
+                </a>
+              )}
+              {p.code && (
+                <a class="btn btn-code" href={p.code} data-action="code" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5" /></svg>
+                  {t(lang, "project.code")}
+                  <Kbd>C</Kbd>
+                </a>
+              )}
+            </div>
+          )
+        }
+
+        {
+          sections.length > 1 && (
+            <nav class="tabs" aria-label={t(lang, "project.contents")}>
+              <ul>
+                {sections.map((s, i) => (
+                  <li>
+                    <a href={`#${anchor(s.id)}`} data-tab={s.id} data-active={i === 0 ? "" : undefined}>
+                      {t(lang, s.label)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <span class="count" aria-hidden="true">
+                {pad(index + 1)} / {pad(n)}
+              </span>
+            </nav>
+          )
+        }
       </header>
 
-      <figure class="shot">
-        <div class="frame">
-          {
-            p.screenshot ? (
-              <img src={p.screenshot} alt={shotAlt} loading="lazy" decoding="async" />
-            ) : (
-              <Placeholder title={p.title} label={t(lang, "project.noShot")} />
-            )
-          }
-        </div>
-        <figcaption>
-          {t(lang, "project.fig")} — {p.screenshot ? p.title : t(lang, "project.noShot").toLowerCase()}
-        </figcaption>
-      </figure>
+      <div class="layout">
+        <div class="doc" data-doc>
+          <figure class="shot">
+            <div class:list={["frame", { empty: !p.screenshot }]}>
+              {
+                p.screenshot ? (
+                  <img src={p.screenshot} alt={shotAlt} loading="lazy" decoding="async" />
+                ) : (
+                  <Placeholder title={p.title} label={t(lang, "project.noShot")} />
+                )
+              }
+            </div>
+            <figcaption>
+              {t(lang, "project.fig")} — {p.screenshot ? p.title : t(lang, "project.noShot").toLowerCase()}
+            </figcaption>
+          </figure>
 
-      {
-        (sections.length > 0 || about || topics.length > 0) && (
-          <div class="story">
-            {sections.map((s, i) => (
-              <section>
-                <SectionLabel index={pad(i + 1)}>{t(lang, s.label)}</SectionLabel>
-                <p class="text">{s.text}</p>
-              </section>
-            ))}
-            {(about || topics.length > 0) && (
-              <section>
-                <SectionLabel index="01">{t(lang, "project.about")}</SectionLabel>
-                {about && <p class="text">{about}</p>}
-                {topics.length > 0 && (
-                  <ul class="topics" aria-label={t(lang, "project.topics")}>
-                    {topics.map((topic) => (
-                      <li>
-                        <Tag>{topic}</Tag>
-                      </li>
-                    ))}
-                  </ul>
+          {
+            sections.map((s) => (
+              <section class="sec" id={anchor(s.id)} data-section={s.id} aria-labelledby={`${anchor(s.id)}-h`}>
+                <h2 id={`${anchor(s.id)}-h`}>{t(lang, s.label)}</h2>
+                {s.id === "description" && (
+                  <>
+                    {pitch && <p class="lede">{pitch}</p>}
+                    {why && (
+                      <>
+                        <h3>{t(lang, "project.why")}</h3>
+                        <p>{why}</p>
+                      </>
+                    )}
+                    {how && (
+                      <>
+                        <h3>{t(lang, "project.how")}</h3>
+                        <p>{how}</p>
+                      </>
+                    )}
+                  </>
+                )}
+                {s.id === "evaluations" && (
+                  <div class="note note-eval">
+                    <p class="note-label">{t(lang, "project.learned")}</p>
+                    <p>{learned}</p>
+                  </div>
+                )}
+                {s.id === "limitations" && (
+                  <div class="note note-warn">
+                    <span class="note-mark" aria-hidden="true">!</span>
+                    <p>{limitations}</p>
+                  </div>
+                )}
+                {s.id === "ai" && (
+                  <div class="note note-ai">
+                    <span class="note-mark" aria-hidden="true">✦</span>
+                    <p>{ai}</p>
+                  </div>
                 )}
               </section>
-            )}
-          </div>
-        )
-      }
+            ))
+          }
+        </div>
+
+        <aside class="rail" data-rail>
+          <section class="ask-box" data-rail-ask aria-labelledby="ask-title">
+            <AskKarol client:visible lang={lang} labels={labels} suggestions={suggestions} scope={p.slug} items={items} />
+          </section>
+
+          <section class="box specs" data-specs aria-labelledby="specs-title">
+            <h2 class="box-title" id="specs-title">{t(lang, "project.specs")}</h2>
+            <dl>
+              {
+                p.stack.length > 0 && (
+                  <div class="wide">
+                    <dt>{t(lang, "detail.stack")}</dt>
+                    <dd>
+                      <ul class="chips">
+                        {p.stack.map((s) => (
+                          <li class="chip">{s}</li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                )
+              }
+              <div>
+                <dt>{t(lang, "detail.year")}</dt>
+                <dd class="num">{p.year ?? "—"}</dd>
+              </div>
+              <div>
+                <dt>{t(lang, "detail.status")}</dt>
+                <dd class="status" data-status={p.status}>
+                  <span aria-hidden="true">{STATUS_MARK[p.status]}</span>
+                  {status}
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </aside>
+      </div>
 
       {
         prev && next && (
           <nav class="pager" aria-label={t(lang, "project.more")}>
             <a href={href(prev)} rel="prev">
-              <span class="dir">
-                <span aria-hidden="true">←</span> {t(lang, "project.prev")}
+              <span class="pager-thumb" style={thumbStyle(prev.slug, prev.cluster)} aria-hidden="true">
+                {prev.title.charAt(0)}
               </span>
-              <span class="name">{prev.title}</span>
+              <span class="pager-text">
+                <span class="dir">
+                  <span aria-hidden="true">←</span> {t(lang, "project.prev")}
+                </span>
+                <span class="name">{prev.title}</span>
+              </span>
             </a>
             <a href={href(next)} rel="next">
-              <span class="dir">
-                {t(lang, "project.next")} <span aria-hidden="true">→</span>
+              <span class="pager-text">
+                <span class="dir">
+                  {t(lang, "project.next")} <span aria-hidden="true">→</span>
+                </span>
+                <span class="name">{next.title}</span>
               </span>
-              <span class="name">{next.title}</span>
+              <span class="pager-thumb" style={thumbStyle(next.slug, next.cluster)} aria-hidden="true">
+                {next.title.charAt(0)}
+              </span>
             </a>
           </nav>
         )
@@ -164,113 +280,253 @@ const shotAlt = t(lang, "project.shotAlt").replace("{title}", p.title);
   </main>
 </Base>
 
+<script>
+  // Tabs follow the reader: the section nearest the top of the viewport marks its tab active.
+  const tabs = [...document.querySelectorAll<HTMLAnchorElement>("[data-tab]")];
+  const secs = tabs
+    .map((a) => document.getElementById(a.hash.slice(1)))
+    .filter((el): el is HTMLElement => !!el);
+  if (tabs.length > 1 && "IntersectionObserver" in window) {
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+        const first = secs.find((s) => seen.has(s));
+        if (!first) return;
+        for (const a of tabs) a.toggleAttribute("data-active", a.hash === `#${first.id}`);
+      },
+      { rootMargin: "0px 0px -55% 0px" },
+    );
+    secs.forEach((s) => io.observe(s));
+  }
+</script>
+
 <style>
   .page {
-    max-width: var(--page-max);
+    --rail: var(--aside-w);
+    max-width: 1240px;
     margin-inline: auto;
-    padding-inline: var(--page-pad);
+    padding: var(--sp-6) var(--page-pad) 0;
   }
-  .intro {
+
+  /* ---------- Header: owner / title, tags, actions, tabs ---------- */
+  .head {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--sp-6) var(--sp-3);
-    padding-block: var(--sp-8) var(--sp-6);
+    gap: var(--sp-4);
   }
-  @media (min-width: 1024px) {
-    .intro {
-      grid-template-columns: minmax(0, 1fr) var(--aside-w);
-      grid-template-areas: "crumb crumb" "lead facts";
-    }
-    .crumb {
-      grid-area: crumb;
-    }
-    .lead {
-      grid-area: lead;
-    }
-    .facts {
-      grid-area: facts;
-      align-self: end;
-    }
+  .ident {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
   }
-  .crumb {
-    font-size: var(--fs-12);
-    letter-spacing: 0.04em;
-    color: var(--fg-muted);
+  .avatar {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    overflow: hidden;
+    border-radius: 14px;
+    background:
+      radial-gradient(120% 90% at var(--gx) 0%, var(--c3) 0%, transparent 55%),
+      linear-gradient(var(--angle), var(--c1), var(--c2));
+    box-shadow:
+      inset 0 0 0 1px rgb(21 20 15 / 0.06),
+      var(--shadow-card);
   }
-  .crumb a {
+  .avatar span {
+    color: rgb(255 255 255 / 0.9);
+    font-size: 28px;
+    font-weight: 750;
+    letter-spacing: -0.06em;
+    text-shadow: 0 2px 10px rgb(21 20 15 / 0.14);
+  }
+  .path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    min-width: 0;
+    font-size: clamp(24px, 3.4vw, 34px);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .path a {
+    color: var(--muted);
+    font-weight: 450;
     text-decoration: none;
   }
-  .crumb [aria-current] {
-    color: var(--fg);
+  .path a:hover {
+    color: var(--text);
   }
   .slash {
     color: var(--line);
-    margin-inline: var(--sp-2);
-  }
-  .where {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    margin: 0 0 var(--sp-4);
-  }
-  .count {
-    font-size: var(--fs-12);
-    color: var(--fg-muted);
-    font-variant-numeric: tabular-nums;
+    font-weight: 300;
   }
   h1 {
-    font-size: clamp(var(--fs-44), 6vw, var(--fs-64));
-    line-height: 1;
-    letter-spacing: -0.01em;
+    font-size: inherit;
+    font-weight: 700;
+    letter-spacing: inherit;
     overflow-wrap: anywhere;
   }
-  .star {
-    color: var(--signal);
-    font-size: 0.4em;
-    vertical-align: 1.1em;
-    margin-left: var(--sp-2);
+
+  .tags .chip {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
   }
-  .pitch {
-    max-width: 60ch;
-    margin: var(--sp-4) 0 0;
-    color: var(--fg-muted);
+  .tags .chip-status {
+    background: #fff;
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
-  .actions {
+  .tags .chip-flag {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .tags .chip-cluster {
+    background: var(--text);
+    color: #fff;
+  }
+
+  .use {
     display: flex;
     flex-wrap: wrap;
     gap: var(--sp-2);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 42px;
+    padding: 0 10px 0 16px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      transform var(--dur-1) var(--ease-out),
+      box-shadow var(--dur-1) var(--ease-out),
+      background-color var(--dur-1);
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lift);
+  }
+  .btn svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .btn :global(.kbd) {
+    border-color: color-mix(in srgb, currentColor 28%, transparent);
+    font-size: 11px;
+    opacity: 0.75;
+  }
+  .btn-live {
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: inset 0 0 0 1px rgb(74 59 0 / 0.08);
+  }
+  .btn-live:hover {
+    color: var(--accent-ink);
+    background: #ffd84a;
+  }
+  .btn-code {
+    background: var(--text);
+    color: #fff;
+  }
+  .btn-code:hover {
+    color: #fff;
+  }
+
+  .tabs {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--sp-4);
+    margin-top: var(--sp-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .tabs ul {
+    display: flex;
+    gap: 22px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+  .tabs a {
+    display: block;
+    padding: 10px 0 11px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .tabs a:hover {
+    color: var(--text);
+    border-bottom-color: var(--line);
+  }
+  .tabs a[data-active] {
+    color: var(--text);
+    font-weight: 600;
+    border-bottom-color: #f0b400;
+  }
+  .count {
+    flex: none;
+    margin-left: auto;
+    padding-bottom: 12px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Body: model card + rail ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-5);
     margin-top: var(--sp-6);
   }
-  .facts {
-    margin: 0;
-    font-size: var(--fs-12);
-    border-bottom: 1px dotted var(--line);
-  }
-  .facts div {
-    display: grid;
-    grid-template-columns: 8ch 1fr;
-    gap: var(--sp-3);
-    padding: var(--sp-1) 0;
-    border-top: 1px dotted var(--line);
-  }
-  .facts dt {
-    color: var(--fg-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-  }
-  .facts dd {
-    margin: 0;
+  .doc {
+    min-width: 0;
+    padding: 18px 18px 8px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
   }
 
   .shot {
-    margin: 0;
+    margin: 0 0 var(--sp-2);
   }
   .frame {
     aspect-ratio: 16 / 9;
-    max-height: min(60svh, 480px);
+    max-height: 440px;
     width: 100%;
-    border: 1px solid var(--line);
-    background: var(--ink-1);
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  /* Without a screenshot the placeholder is a band, not a hero: the text comes first. */
+  .frame.empty {
+    aspect-ratio: 16 / 5;
+    min-height: 150px;
   }
   .frame img {
     display: block;
@@ -281,60 +537,297 @@ const shotAlt = t(lang, "project.shotAlt").replace("{title}", p.title);
   }
   figcaption {
     margin-top: var(--sp-2);
-    font-size: var(--fs-12);
-    color: var(--fg-muted);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
   }
 
-  .story {
-    display: grid;
-    gap: var(--sp-10);
-    margin-top: var(--sp-12);
+  .sec {
+    padding: var(--sp-6) 2px var(--sp-5);
+    scroll-margin-top: var(--sp-4);
   }
-  .text {
-    max-width: 68ch;
-    margin: var(--sp-4) 0 0;
+  .sec + .sec {
+    border-top: 1px solid var(--line);
+  }
+  .sec h2 {
+    margin-bottom: var(--sp-3);
+    font-size: 21px;
+    letter-spacing: -0.025em;
+  }
+  .sec h3 {
+    margin: var(--sp-5) 0 6px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .sec p {
+    max-width: 70ch;
+    margin: 0;
+    color: #34322b;
+    font-size: 15.5px;
     line-height: 1.7;
+    text-wrap: pretty;
   }
-  .topics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--sp-2);
-    margin: var(--sp-4) 0 0;
-    padding: 0;
-    list-style: none;
+  .sec .lede {
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.55;
+    letter-spacing: -0.012em;
   }
 
+  .note {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--surface-2);
+  }
+  .note-eval {
+    flex-direction: column;
+    gap: 4px;
+    background: none;
+    padding: 2px 0 2px 16px;
+    border-radius: 0;
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .sec .note-label {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+  .note-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin-top: 2px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 750;
+  }
+  .note-warn {
+    background: #fff6e0;
+  }
+  .note-warn .note-mark {
+    background: #ffe2a3;
+    color: #7a4b00;
+  }
+  .note-warn p {
+    color: #4d3a12;
+  }
+  .note-ai {
+    background: var(--ai-bg);
+  }
+  .note-ai .note-mark {
+    background: #fff;
+    color: var(--ai-ink);
+  }
+  .note-ai p {
+    color: #2e2775;
+  }
+
+  .rail {
+    display: grid;
+    align-content: start;
+    gap: var(--sp-4);
+    min-width: 0;
+  }
+  .ask-box {
+    display: flex;
+    min-width: 0;
+  }
+  /* In the rail the log grows with the answer (capped), instead of the home tile's fixed 2x2 box. */
+  .ask-box :global(.ask-log-wrap) {
+    min-height: 0;
+  }
+  .ask-box :global(.ask-log) {
+    position: static;
+    max-height: 340px;
+  }
+  .ask-box :global(.ask-intro) {
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+
+  .box {
+    padding: 16px 18px 18px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .box-title {
+    margin-bottom: var(--sp-3);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .specs dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 0;
+  }
+  .specs dl > div {
+    padding: 10px 12px;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .specs .wide {
+    grid-column: 1 / -1;
+  }
+  .specs dt {
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .specs dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .specs .chips {
+    margin-top: 2px;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .status span {
+    color: var(--idle);
+    font-size: 12px;
+  }
+  .status[data-status="live"] span {
+    color: var(--ok);
+  }
+  .status[data-status="wip"] span {
+    color: var(--warn);
+  }
+
+  /* ---------- Prev / next ---------- */
   .pager {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    margin-top: var(--sp-16);
-    border-block: 1px solid var(--line);
+    gap: var(--sp-3);
+    margin-top: var(--sp-10);
   }
   .pager a {
-    display: grid;
-    gap: var(--sp-2);
+    display: flex;
+    align-items: center;
+    gap: 12px;
     min-width: 0;
-    padding: var(--sp-5) 0;
+    padding: 12px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
     text-decoration: none;
+    transition:
+      transform var(--dur-2) var(--ease-out),
+      box-shadow var(--dur-2) var(--ease-out);
   }
-  .pager a + a {
-    padding-left: var(--sp-4);
-    border-left: 1px solid var(--line);
+  .pager a:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+  .pager a[rel="next"] {
+    justify-content: flex-end;
     text-align: right;
   }
+  .pager-thumb {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background:
+      radial-gradient(120% 90% at var(--gx) 0%, var(--c3) 0%, transparent 55%),
+      linear-gradient(var(--angle), var(--c1), var(--c2));
+    color: rgb(255 255 255 / 0.9);
+    font-size: 22px;
+    font-weight: 750;
+    letter-spacing: -0.05em;
+  }
+  .pager-text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
   .dir {
-    font-size: var(--fs-12);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--fg-muted);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
   }
   .name {
-    font-family: var(--font-serif);
-    font-size: clamp(var(--fs-20), 3vw, var(--fs-28));
-    line-height: 1.1;
-    overflow-wrap: anywhere;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  .pager a:hover .dir {
-    color: var(--signal);
+
+  @media (max-width: 479px) {
+    .pager-thumb,
+    .count {
+      display: none;
+    }
+    .doc {
+      padding: 14px 14px 4px;
+    }
+    .note {
+      gap: 10px;
+      padding: 12px 14px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .page {
+      padding-top: var(--sp-8);
+    }
+    /* Header and body share the rail column, so Code / Live sit right above the inference widget. */
+    .head {
+      grid-template-columns: minmax(0, 1fr) var(--rail);
+      column-gap: var(--sp-8);
+      grid-template-areas:
+        "ident use"
+        "tags  use"
+        "tabs  tabs";
+    }
+    .ident {
+      grid-area: ident;
+    }
+    .tags {
+      grid-area: tags;
+    }
+    .use {
+      grid-area: use;
+      align-self: end;
+      justify-content: flex-end;
+    }
+    .tabs {
+      grid-area: tabs;
+    }
+    .layout {
+      grid-template-columns: minmax(0, 1fr) var(--rail);
+      gap: var(--sp-8);
+    }
+    .doc {
+      padding: 22px 26px 10px;
+    }
+    .sec {
+      padding-inline: 4px;
+    }
   }
 </style>

@@ -1,56 +1,69 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Hero from "../../components/Hero.astro";
-import Flagships from "../../components/Flagships.astro";
-import SectionLabel from "../../components/SectionLabel.astro";
-import StaticMap from "../../components/StaticMap.astro";
-import DetailPanel from "../../components/DetailPanel.astro";
-import ProjectList from "../../components/ProjectList.astro";
+import Aurora from "../../components/Aurora.astro";
+import Sidebar from "../../components/Sidebar.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
 import EmptyState from "../../components/EmptyState.astro";
-import About from "../../components/About.astro";
-import DetailSheet from "../../components/DetailSheet.astro";
-import LatentMap from "../../islands/LatentMap";
+import AiFlowCard from "../../components/AiFlowCard.astro";
+import HeatmapCard from "../../components/HeatmapCard.astro";
+import NowCard from "../../components/NowCard.astro";
+import StackCard from "../../components/StackCard.astro";
+import AskKarol from "../../islands/AskKarol";
 import { LANGS, projectsSegment, type Lang } from "../../lib/lang";
-import { MAP_H, MAP_W, placeProjects } from "../../lib/layout";
 import { getProjects } from "../../lib/data";
 import { pickText } from "../../lib/projects";
+import { loadContributions } from "../../lib/contributions";
+import { askItems, askLabels } from "../../lib/askProps";
+import { nowProjects, topStack } from "../../lib/stack";
+import { lastTileSpan } from "../../lib/grid";
+import contributionsCache from "../../data/contributions.cache.json";
 import type { ProjectData } from "../../lib/projectData";
 import { t } from "../../i18n/t";
-import { OWNER } from "../../../site.config.mjs";
+import { GITHUB_USER, OWNER } from "../../../site.config.mjs";
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
 }
 const lang = Astro.params.lang as Lang;
 
+// Already sorted flagships first (by curation order), then by last push.
 const projects = await getProjects();
-const placed = new Map(
-  placeProjects(projects.map((p) => ({ slug: p.slug, cluster: p.cluster, pos: p.pos }))).map((d) => [d.slug, d]),
-);
-const items = projects.map((project) => {
-  const { x, y } = placed.get(project.slug)!;
-  return {
-    project,
-    href: `/${lang}/${projectsSegment(lang)}/${project.slug}/`,
-    pitch: pickText(project.pitch, lang, project.description),
-    x,
-    y,
-  };
-});
-const flagships = items.filter((it) => it.project.flagship).slice(0, 4);
-const selectedIndex = Math.max(0, items.findIndex((it) => it.project.flagship));
-const selected = items[selectedIndex];
-const clusterCount = new Set(projects.map((p) => p.cluster)).size;
+const items = projects.map((project) => ({
+  project,
+  href: `/${lang}/${projectsSegment(lang)}/${project.slug}/`,
+}));
 
-// Serialised once for the islands (map, palette) and the detail panel's client update;
-// `<` escaped so it can't close the tag.
-const data = items.map(({ project: p, href, pitch, x, y }) => ({
+// Build-time only: live GraphQL with a token, else the committed cache. No token ever reaches the browser.
+const { data: contributions } = await loadContributions({
+  token: process.env.GITHUB_TOKEN,
+  user: GITHUB_USER,
+  cache: contributionsCache,
+});
+const now = nowProjects(projects).map((p) => ({ title: p.title, href: items.find((i) => i.project === p)!.href }));
+const stack = topStack(projects, 10);
+// Info cards slot in after the first three tiles so the flagships stay above the fold.
+const AFTER = 3;
+const heat = contributions.weeks.length > 0;
+
+// The last tile widens to close the final row: Ask is 2x2 on 4 columns and a full row on 2;
+// AI flow and the heatmap are 2 wide, everything else 1.
+const tiles = (ask: number) => ask + projects.length + 2 + (heat ? 2 : 0) + (now.length ? 1 : 0) + (stack.length ? 1 : 0);
+const lastBase = stack.length || now.length ? 1 : heat || projects.length <= AFTER ? 2 : 1;
+const gridStyle = `--last-md:${lastTileSpan(tiles(2), 2, lastBase)};--last-lg:${lastTileSpan(tiles(4), 4, lastBase)}`;
+// Grid position of each tile in DOM order (drives the staggered load-in): Ask, 3 projects, AI flow, the rest.
+const tail = 1 + projects.length + 1;
+
+// Ask card: keyword-fallback data for this language only (keeps the island props small).
+const askItemsData = askItems(projects, lang);
+const askLabelsData = askLabels(lang);
+const askSuggestions = [t(lang, "ask.s1"), t(lang, "ask.s2"), t(lang, "ask.s3")];
+
+// Serialised once for client scripts (palette, later the Ask card); `<` escaped so it can't close the tag.
+const data = items.map(({ project: p, href }) => ({
   slug: p.slug,
   title: p.title,
-  pitch,
+  pitch: pickText(p.pitch, lang, p.description),
   cluster: p.cluster,
-  x,
-  y,
   live: p.live,
   code: p.code,
   href,
@@ -61,217 +74,184 @@ const data = items.map(({ project: p, href, pitch, x, y }) => ({
 })) satisfies ProjectData[];
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
 const title = `${OWNER.name} — ${OWNER.role[lang]}`;
+
+const headline = t(lang, "home.headline");
+const em = t(lang, "home.headlineEm");
+const at = em ? headline.lastIndexOf(em) : -1;
+const [before, mid] = at >= 0 ? [headline.slice(0, at), headline.slice(at)] : [headline, ""];
+// Words revealed one by one (each its own inline-block so it can move); --w orders them.
+const split = (text: string) => text.split(/\s+/).filter(Boolean);
+const lead = split(before);
+const marked = split(mid).map((w, k) => ({ w, k: lead.length + k }));
 ---
 
-<Base lang={lang} title={title} description={t(lang, "hero.title")} path={`/${lang}/`}>
+<Base lang={lang} title={title} description={headline} path={`/${lang}/`} bareHeader>
   <script type="application/json" id="projects-data" slot="head" set:html={json} />
-  <main id="main" class="page">
-    <Hero lang={lang}>
-      {flagships.length > 0 && <Flagships slot="aside" lang={lang} items={flagships} selected={selected?.project.slug} />}
-    </Hero>
-    {
-      items.length === 0 ? (
-        <EmptyState lang={lang} />
-      ) : (
-        <section id="explore" aria-labelledby="explore-title">
-          <div class="explore-head">
-            <SectionLabel index="01" id="explore-title">
-              {t(lang, "explore.title")}
-              <span slot="meta" class="nk" aria-hidden="true">
-                n = {items.length} · k = {clusterCount}
-              </span>
-            </SectionLabel>
-            <div class="view-toggle" role="group" aria-label={t(lang, "view.label")} data-view-toggle hidden>
-              <button type="button" data-view-set="map">
-                {t(lang, "view.map")}
-              </button>
-              <button type="button" data-view-set="list">
-                {t(lang, "view.list")}
-              </button>
+  <Aurora />
+  <div class="home">
+    <div class="side">
+      <Sidebar lang={lang} />
+    </div>
+    <main id="main" class="content" tabindex="-1">
+      <h1 class="headline">
+        {lead.map((w, k) => (
+          <>
+            <span class="w" style={`--w:${k}`}>{w}</span>{" "}
+          </>
+        ))}
+        {marked.length > 0 && (
+          <mark>
+            {marked.map(({ w, k }, n) => (
+              <>
+                <span class="w" style={`--w:${k}`}>{w}</span>{n < marked.length - 1 && " "}
+              </>
+            ))}
+          </mark>
+        )}
+      </h1>
+      <section aria-labelledby="projects-title">
+        <h2 id="projects-title" class="sr-only">{t(lang, "home.projects")}</h2>
+        {
+          items.length === 0 ? (
+            <EmptyState lang={lang} />
+          ) : (
+            <div id="card-grid" class="grid" style={gridStyle}>
+              <section id="ask" class="ask-tile" data-card="ask" data-fx style="--i:0" aria-labelledby="ask-title">
+                <AskKarol client:visible lang={lang} labels={askLabelsData} suggestions={askSuggestions} items={askItemsData} />
+              </section>
+              {items.slice(0, AFTER).map((it, i) => (
+                <ProjectCard project={it.project} lang={lang} href={it.href} index={i + 1} />
+              ))}
+              <AiFlowCard lang={lang} index={AFTER + 1} />
+              {items.slice(AFTER).map((it, i) => (
+                <ProjectCard project={it.project} lang={lang} href={it.href} index={i + AFTER + 2} />
+              ))}
+              {heat && <HeatmapCard lang={lang} weeks={contributions.weeks} index={tail} />}
+              {now.length > 0 && <NowCard lang={lang} items={now} index={tail + 1} />}
+              {stack.length > 0 && <StackCard lang={lang} items={stack} index={tail + 2} />}
             </div>
-          </div>
-          <div class="stage">
-            <div id="map-root" style={`--map-ratio: ${MAP_W} / ${MAP_H}`}>
-              <LatentMap
-                client:visible
-                lang={lang}
-                label={t(lang, "map.label")}
-                hint={t(lang, "map.hint")}
-                position={t(lang, "map.position")}
-              >
-                <StaticMap
-                  lang={lang}
-                  selected={selected.project.slug}
-                  dots={items.map((it) => ({
-                    slug: it.project.slug,
-                    cluster: it.project.cluster,
-                    x: it.x,
-                    y: it.y,
-                    title: it.project.title,
-                    flagship: it.project.flagship,
-                  }))}
-                />
-              </LatentMap>
-              <p class="caption" aria-hidden="true">{t(lang, "explore.caption")}</p>
-            </div>
-            <DetailPanel lang={lang} index={selectedIndex} total={items.length} {...selected} />
-          </div>
-          <div class="all">
-            <SectionLabel index="02">{t(lang, "list.title")}</SectionLabel>
-            <ProjectList lang={lang} items={items} />
-          </div>
-        </section>
-      )
-    }
-    <About lang={lang} />
-    {items.length > 0 && <DetailSheet lang={lang} />}
-  </main>
-  <script is:inline>
-    // Mirrors the CSS default (list < 768px, map otherwise) into data-view, keeps following the
-    // breakpoint until the user picks a view with the toggle, and wires the toggle.
-    (() => {
-      const e = document.getElementById("explore");
-      if (!e) return;
-      const mq = matchMedia("(min-width: 768px)");
-      let picked = false;
-      const follow = () => {
-        if (!picked) e.dataset.view = mq.matches ? "map" : "list";
-      };
-      follow();
-      mq.addEventListener("change", follow);
-      const g = e.querySelector("[data-view-toggle]");
-      const sync = () =>
-        g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewSet === e.dataset.view)));
-      sync();
-      g.hidden = false;
-      new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ["data-view"] });
-      g.addEventListener("click", (ev) => {
-        const b = ev.target.closest("[data-view-set]");
-        if (!b) return;
-        picked = true;
-        e.dataset.view = b.dataset.viewSet;
-      });
-    })();
+          )
+        }
+      </section>
+    </main>
+  </div>
+  <script>
+    import { bindHighlight } from "../../scripts/highlight";
+    import { bindFx } from "../../scripts/fx";
+    bindHighlight();
+    bindFx();
   </script>
 </Base>
 
 <style>
-  .page {
+  .home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-8);
     max-width: var(--page-max);
     margin-inline: auto;
-    padding-inline: var(--page-pad);
+    padding: var(--sp-4) var(--page-pad) 0;
   }
-  .explore-head {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-4);
-    margin-bottom: var(--sp-3);
-  }
-  .explore-head > :global(.section-label) {
-    flex: 1;
+  .content {
     min-width: 0;
   }
-  @media (max-width: 639px) {
-    .nk {
-      display: none;
+  .content:focus {
+    outline: none;
+  }
+  .headline {
+    max-width: 22ch;
+    margin-bottom: var(--sp-5);
+    font-size: clamp(28px, 7.4vw, 40px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .headline mark {
+    background: none;
+    color: inherit;
+  }
+  /* The marker stroke sits on each word, padded so neighbours overlap across the space: it reads as one
+     bar at rest and sweeps in word by word with the reveal (and wraps cleanly on narrow screens). */
+  .headline mark .w {
+    padding: 0 0.16em;
+    margin: 0 -0.16em;
+    border-radius: 0.14em;
+    background: linear-gradient(transparent 58%, var(--accent) 58%, var(--accent) 92%, transparent 92%);
+  }
+  .headline mark .w:first-child {
+    margin-left: -0.08em;
+    padding-left: 0.08em;
+  }
+  .headline .w {
+    display: inline-block;
+    animation: fx-word 700ms var(--ease-out) backwards;
+    animation-delay: calc(60ms + var(--w) * 60ms);
+  }
+  @keyframes fx-word {
+    from {
+      opacity: 0;
+      transform: translateY(0.45em);
     }
   }
-  .view-toggle {
-    display: inline-flex;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-1);
-  }
-  .view-toggle[hidden] {
-    display: none;
-  }
-  .view-toggle button {
-    min-height: 28px;
-    padding: 0 var(--sp-3);
-    border: 0;
-    background: none;
-    color: var(--fg-muted);
-    font: inherit;
-    font-size: var(--fs-12);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    cursor: pointer;
-  }
-  .view-toggle button + button {
-    border-left: 1px solid var(--line);
-  }
-  .view-toggle button:hover {
-    color: var(--fg);
-  }
-  .view-toggle button[aria-pressed="true"] {
-    color: var(--ink-0);
-    background: var(--fg);
+  @media (prefers-reduced-motion: reduce) {
+    .headline .w {
+      animation: none;
+    }
   }
 
-  /* Default view is CSS-only: list below 768px, map at or above. data-view refines it. */
-  .stage {
-    display: none;
-    gap: var(--sp-3);
-    margin-bottom: var(--sp-4);
-  }
-  #explore[data-view="map"] .stage {
+  .grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
-  @media (min-width: 768px) {
-    #explore:not([data-view]) .stage {
-      display: grid;
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: dense;
     }
-  }
-  #map-root {
-    position: relative;
-    min-width: 0;
-    aspect-ratio: var(--map-ratio);
-    border: 1px solid var(--line);
+    .grid > :global([data-card="ask"]),
+    .grid > :global([data-card="ai-flow"]),
+    .grid > :global([data-card="heatmap"]) {
+      grid-column: span 2;
+    }
+    .grid > :global(:last-child) {
+      grid-column: span var(--last-md);
+    }
   }
   @media (min-width: 1024px) {
-    .stage {
-      grid-template-columns: minmax(0, 1fr) var(--aside-w);
-      grid-template-rows: minmax(0, 1fr);
-      height: clamp(300px, calc(100svh - 400px), 600px);
+    .home {
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: clamp(32px, 4vw, 56px);
+      padding-top: 0;
     }
-    #map-root {
-      aspect-ratio: auto;
+    .content {
+      padding-top: var(--sp-2);
+    }
+    .headline {
+      max-width: none;
+      font-size: clamp(30px, 2.7vw, 40px);
+    }
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    /* Ask is the largest tile: two columns by two rows at the start of the grid. */
+    .grid > :global([data-card="ask"]) {
+      grid-row: span 2;
+    }
+    .grid > :global(:last-child) {
+      grid-column: span var(--last-lg);
     }
   }
-  .caption {
-    position: absolute;
-    left: var(--sp-3);
-    bottom: var(--sp-2);
-    margin: 0;
-    font-size: var(--fs-12);
-    color: var(--fg-muted);
+  .ask-tile {
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
   }
-  .all {
-    margin-top: var(--sp-12);
-  }
-  /* In list view the list is the explore section itself; its own label would repeat visually,
-     so it stays only as a screen-reader heading. */
-  #explore[data-view="list"] .all {
-    margin-top: 0;
-  }
-  #explore[data-view="list"] .all > :global(.section-label) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  @media (max-width: 767px) {
-    #explore:not([data-view]) .all {
-      margin-top: 0;
-    }
-    #explore:not([data-view]) .all > :global(.section-label) {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      white-space: nowrap;
-    }
+  /* The tile clips the spotlight, so it carries the shadow its island would otherwise draw. */
+  .ask-tile :global(.ask) {
+    box-shadow: none;
   }
 </style>

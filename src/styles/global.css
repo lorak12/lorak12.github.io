@@ -5,12 +5,14 @@
 }
 
 html {
-  background: var(--ink-0);
-  color: var(--fg);
-  font-family: var(--font-mono);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
   font-size: var(--fs-16);
+  font-feature-settings: "cv11", "ss01";
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
@@ -21,30 +23,31 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  line-height: 1.1;
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   margin: 0;
 }
 
 a {
   color: inherit;
-  text-decoration-color: var(--line);
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
   text-underline-offset: 3px;
-  transition: color var(--dur-1);
+  transition: color var(--dur-1), text-decoration-color var(--dur-1);
 }
 a:hover {
-  color: var(--signal);
+  text-decoration-color: currentColor;
 }
 
 :focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 2px;
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
 }
 
 ::selection {
-  background: var(--signal);
-  color: var(--ink-0);
+  background: var(--accent);
+  color: var(--text);
 }
 
 .sr-only {
@@ -57,4 +60,138 @@ a:hover {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Small tags shared by project cards and project pages. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.chip-ai {
+  background: var(--ai-bg);
+  color: var(--ai-ink);
+  font-weight: 600;
+}
+.chip-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--idle);
+}
+.chip-status[data-status="live"]::before {
+  background: var(--ok);
+}
+.chip-status[data-status="wip"]::before {
+  background: var(--warn);
+}
+
+/* ---------- Wow layer: load-in, spotlight, tilt (src/scripts/fx.ts sets the pointer vars) ---------- */
+
+/*
+ * Staggered load-in by grid position (--i). Pure CSS, so it also plays without JS and always ends
+ * visible; `backwards` (not `both`) hands transform back to :hover and the highlight states afterwards.
+ */
+@keyframes fx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+#card-grid > * {
+  animation: fx-rise 620ms var(--ease-out) backwards;
+  animation-delay: calc(120ms + min(var(--i, 0), 12) * 45ms);
+}
+
+/* Spotlight: a soft warm disc that follows the cursor, moved with transform only. */
+#card-grid > [data-fx] {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: var(--radius-card);
+}
+#card-grid > [data-fx]::after {
+  content: "";
+  position: absolute;
+  top: -170px;
+  left: -170px;
+  z-index: 2;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 208 92 / 0.34), rgb(255 208 92 / 0.1) 55%, transparent);
+  opacity: 0;
+  transform: translate(var(--mx, 50%), var(--my, 50%));
+  transition: opacity var(--dur-2) var(--ease-out);
+  pointer-events: none;
+}
+/* A rim of light on the edge nearest the cursor (repaints one thin ring, only on the hovered card). */
+#card-grid > [data-fx]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgb(232 150 28 / 0.9), transparent 70%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+  pointer-events: none;
+}
+#card-grid > [data-fx][style*="--mx"]::after,
+#card-grid > [data-fx][style*="--mx"]::before {
+  opacity: 1;
+}
+#card-grid > [data-card="ask"]::after {
+  background: radial-gradient(closest-side, rgb(255 226 122 / 0.14), transparent);
+}
+
+/* Lift and tilt, for a real mouse only. The Ask tile holds a form: it glows but stays put. */
+#card-grid > :where([data-fx]:not([data-card="ask"])) {
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #card-grid > [data-fx]:not([data-card="ask"]):hover {
+    transform: perspective(900px) translateY(-3px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    box-shadow: var(--shadow-lift);
+  }
+  /* A matched card keeps its ring while tilting. */
+  #card-grid > [data-project-card][data-state="match"]:hover {
+    box-shadow:
+      0 0 0 2px var(--text),
+      0 0 0 6px var(--accent),
+      var(--shadow-lift);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #card-grid > * {
+    animation: none;
+  }
 }

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Repo } from "../../src/lib/github";
-import { mergeProjects, pickText, resolveLive } from "../../src/lib/projects";
+import { hasAi, mergeProjects, pickText, resolveLive } from "../../src/lib/projects";
 
 const repo = (o: Partial<Repo> = {}): Repo => ({
   name: "r", description: null, homepage: null, topics: [], language: null, stars: 0,
@@ -77,6 +77,39 @@ describe("mergeProjects", () => {
     ];
     const out = mergeProjects(repos, { f2: { flagship: true, order: 2 }, f1: { flagship: true, order: 1 } }, "u");
     expect(out.map((p) => p.slug)).toEqual(["f1", "f2", "new", "old"]);
+  });
+});
+
+describe("limitations and ai", () => {
+  it("merge keeps limitations and ai text", () => {
+    const [p] = mergeProjects([repo({ name: "a" })], {
+      a: { limitations: { en: "Limit", pl: "Limit pl" }, ai: { en: "AI", pl: "AI pl" } },
+    }, "u");
+    expect(p.limitations).toEqual({ en: "Limit", pl: "Limit pl" });
+    expect(p.ai).toEqual({ en: "AI", pl: "AI pl" });
+  });
+
+  it("missing limitations/ai become empty objects", () => {
+    const [p] = mergeProjects([repo({ name: "a" })], {}, "u");
+    expect(p.limitations).toEqual({});
+    expect(p.ai).toEqual({});
+  });
+
+  it("hasAi is true only when ai has non-empty text", () => {
+    const [none, empty, en, pl] = mergeProjects(
+      [repo({ name: "a" }), repo({ name: "b" }), repo({ name: "c" }), repo({ name: "d" })],
+      { b: { ai: { en: "", pl: "" } }, c: { ai: { en: "x" } }, d: { ai: { pl: "y" } } },
+      "u",
+    ).sort((x, y) => x.slug.localeCompare(y.slug));
+    expect(hasAi(none)).toBe(false);
+    expect(hasAi(empty)).toBe(false);
+    expect(hasAi(en)).toBe(true);
+    expect(hasAi(pl)).toBe(true);
+  });
+
+  it("pickText falls back from pl to en for ai", () => {
+    const [p] = mergeProjects([repo({ name: "a" })], { a: { ai: { en: "Only EN" } } }, "u");
+    expect(pickText(p.ai, "pl", "")).toBe("Only EN");
   });
 });
 

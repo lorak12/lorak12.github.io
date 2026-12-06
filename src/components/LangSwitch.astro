@@ -43,19 +43,22 @@ const remember = `try{localStorage.setItem('lang','${other}')}catch(e){}`;
     font-size: var(--fs-12);
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    font-weight: 500;
     text-decoration: none;
     color: var(--fg-muted);
+    background: var(--surface);
   }
   .lang-switch:hover {
-    border-color: var(--signal);
+    border-color: var(--fg);
   }
   .current {
     color: var(--fg);
+    font-weight: 650;
   }
   .lang-switch:hover .code:not(.current) {
     color: var(--signal);
   }
   .sep {
-    color: var(--line);
+    color: var(--idle);
   }
 </style>

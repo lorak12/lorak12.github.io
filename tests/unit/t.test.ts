@@ -11,8 +11,8 @@ describe("t", () => {
     expect(tt("pl", "cta.email")).toBe(pl["cta.email"]);
   });
   it("returns localized strings", () => {
-    expect(t("pl", "hero.title")).toBe(pl["hero.title"]);
-    expect(t("en", "hero.title")).toBe(en["hero.title"]);
+    expect(t("pl", "home.headline")).toBe(pl["home.headline"]);
+    expect(t("en", "home.headline")).toBe(en["home.headline"]);
   });
   it("pl covers every en key", () => {
     expect(Object.keys(pl).sort()).toEqual(Object.keys(en).sort());

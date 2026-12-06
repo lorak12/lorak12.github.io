@@ -1,0 +1,88 @@
+---
+// Soft warm aurora behind the home. Each blob is a pre-softened radial gradient (no blur filter) on its
+// own layer, drifting slowly with transform only, so the compositor moves it without repainting.
+// Reduced motion: the same wash, standing still.
+---
+
+<div class="aurora" aria-hidden="true">
+  <span class="blob a"></span>
+  <span class="blob b"></span>
+  <span class="blob c"></span>
+  <span class="blob d"></span>
+</div>
+
+<style>
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+    animation: drift-a 26s ease-in-out infinite alternate;
+  }
+  .a {
+    width: 56vmax;
+    height: 56vmax;
+    top: -30vmax;
+    right: -14vmax;
+    background: radial-gradient(closest-side, rgb(255 222 122 / 0.6), rgb(255 222 122 / 0.22) 55%, transparent);
+  }
+  .b {
+    width: 44vmax;
+    height: 44vmax;
+    top: 22vh;
+    right: 12vw;
+    background: radial-gradient(closest-side, rgb(255 196 218 / 0.42), rgb(255 196 218 / 0.14) 55%, transparent);
+    animation-name: drift-b;
+    animation-duration: 34s;
+  }
+  .c {
+    width: 50vmax;
+    height: 50vmax;
+    bottom: -26vmax;
+    left: -16vmax;
+    background: radial-gradient(closest-side, rgb(210 200 255 / 0.5), rgb(210 200 255 / 0.16) 55%, transparent);
+    animation-name: drift-c;
+    animation-duration: 40s;
+  }
+  .d {
+    width: 34vmax;
+    height: 34vmax;
+    bottom: -8vmax;
+    right: -6vmax;
+    background: radial-gradient(closest-side, rgb(190 240 214 / 0.32), rgb(190 240 214 / 0.1) 55%, transparent);
+    animation-name: drift-d;
+    animation-duration: 30s;
+  }
+  @keyframes drift-a {
+    to {
+      transform: translate3d(-9vw, 7vh, 0) scale(1.12);
+    }
+  }
+  @keyframes drift-b {
+    to {
+      transform: translate3d(-12vw, -9vh, 0) scale(0.9);
+    }
+  }
+  @keyframes drift-c {
+    to {
+      transform: translate3d(10vw, -10vh, 0) scale(1.15);
+    }
+  }
+  @keyframes drift-d {
+    to {
+      transform: translate3d(-8vw, -6vh, 0) scale(1.1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .blob {
+      animation: none;
+      will-change: auto;
+    }
+  }
+</style>

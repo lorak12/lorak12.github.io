@@ -21,6 +21,14 @@ Valmora:
   learned:
     en: "Drawing module boundaries and designing an API other modules depend on; making failure readable, because a typo in a config file should produce a precise message, not an empty item; and writing tests that validate configuration without starting a game server."
     pl: "Wyznaczanie granic modułów i projektowanie API, od którego zależą inne moduły; czytelne błędy, bo literówka w konfiguracji powinna dać precyzyjny komunikat, a nie pusty przedmiot; oraz testy, które sprawdzają konfigurację bez uruchamiania serwera gry."
+  # DRAFT: Karol to approve
+  limitations:
+    en: "Still work in progress: the module API may change and it targets Paper 1.21 servers only. Documentation is generated from the code, so it is only as complete as the code’s own reference."
+    pl: "Wciąż w trakcie prac: API modułów może się jeszcze zmienić, a projekt działa tylko na serwerach Paper 1.21. Dokumentacja generuje się z kodu, więc jest tak kompletna, jak referencja w kodzie."
+  # DRAFT: Karol to approve
+  ai:
+    en: "I used AI assistants as a coding aid, for example for boilerplate, tests and drafting documentation. The architecture, module boundaries and API design are my own decisions, and I reviewed the code before keeping it."
+    pl: "Używałem asystentów AI jako pomocy przy kodowaniu, np. do szablonowego kodu, testów i szkiców dokumentacji. Architektura, granice modułów i projekt API to moje decyzje, a kod przeglądałem, zanim go zostawiłem."
 
 quizly:
   title: Quizly
@@ -44,6 +52,14 @@ quizly:
   learned:
     en: "Relational data modelling with Prisma, protecting routes by role with middleware, building CRUD tables and forms with validation (react-hook-form + Zod), and how much of a deployed app depends on third-party keys staying valid."
     pl: "Modelowanie relacyjnych danych w Prismie, zabezpieczanie tras według ról w middleware, tabele CRUD i formularze z walidacją (react-hook-form + Zod) oraz to, jak bardzo wdrożona aplikacja zależy od tego, czy klucze zewnętrznych usług pozostają ważne."
+  # DRAFT: Karol to approve
+  limitations:
+    en: "The live demo is down because the third-party keys (Clerk) and the database expired, so the project is archived and can only be run locally with your own keys."
+    pl: "Demo online nie działa, bo wygasły klucze zewnętrznych usług (Clerk) i baza danych, więc projekt jest zarchiwizowany i można go uruchomić tylko lokalnie z własnymi kluczami."
+  # DRAFT: Karol to approve
+  ai:
+    en: "This was an early project, built mostly while learning. Where I used AI help, it was for explanations and debugging; the data model, routes and admin dashboard were built by me."
+    pl: "To był wczesny projekt, tworzony głównie w trakcie nauki. Jeśli korzystałem z pomocy AI, to do wyjaśnień i debugowania; model danych, trasy i panel administratora zbudowałem sam."
 
 rvc-voice-kit:
   title: RVC Voice Kit
@@ -65,6 +81,14 @@ rvc-voice-kit:
   learned:
     en: "Making installs reproducible across Windows, Linux and rented GPUs; debugging CUDA and ONNX issues in someone else’s codebase and patching them cleanly; and real-time audio DSP that runs fast enough to sit inside a live voice pipeline."
     pl: "Powtarzalne instalacje na Windows, Linuksie i wynajmowanych GPU; debugowanie problemów CUDA i ONNX w cudzym kodzie i czyste ich łatanie; oraz przetwarzanie dźwięku w czasie rzeczywistym na tyle szybkie, by działało w potoku głosu na żywo."
+  # DRAFT: Karol to approve
+  limitations:
+    en: "It depends on pinned versions of Applio and the voice changer, so it can break when those upstream projects change. Real-time use needs a capable GPU, with a slower CPU fallback."
+    pl: "Zależy od przypiętych wersji Applio i zmieniacza głosu, więc może przestać działać, gdy te projekty zewnętrzne się zmienią. Użycie w czasie rzeczywistym wymaga mocnego GPU, z wolniejszym przejściem na CPU."
+  # DRAFT: Karol to approve
+  ai:
+    en: "AI assistants helped with debugging CUDA and ONNX problems and with drafting install-script boilerplate. Choosing what to patch, the Voice FX design and testing on real machines were my work."
+    pl: "Asystenci AI pomagali w debugowaniu problemów CUDA i ONNX oraz w szkicach skryptów instalacyjnych. Wybór tego, co łatać, projekt Voice FX i testy na prawdziwych maszynach to moja praca."
 
 kira:
   title: Kira
@@ -78,6 +102,14 @@ kira:
   how:
     en: "An Electron overlay app with a Python sidecar for audio: wake-word detection, speech-to-text, LLM replies via OpenRouter split into sentences and streamed to text-to-speech, plus long-term memory, Google account integration over OAuth, background tasks with confirmation before risky actions, and global hotkeys. I wrote small benchmarks to compare STT and TTS providers on accuracy (word error rate) and latency before choosing them."
     pl: "Aplikacja-nakładka w Electronie z pomocniczym procesem w Pythonie do obsługi dźwięku: wykrywanie słowa wybudzającego, zamiana mowy na tekst, odpowiedzi LLM przez OpenRouter dzielone na zdania i przesyłane strumieniowo do syntezy mowy, a także pamięć długoterminowa, integracja z kontem Google przez OAuth, zadania w tle z potwierdzeniem przed ryzykownymi akcjami i globalne skróty klawiszowe. Przed wyborem dostawców STT i TTS napisałem benchmarki porównujące dokładność (WER) i opóźnienie."
+  # DRAFT: Karol to approve
+  limitations:
+    en: "Work in progress and built for Windows only. Replies depend on external services (OpenRouter and speech providers), so it needs an internet connection and API keys."
+    pl: "Projekt w trakcie prac, tworzony tylko pod Windows. Odpowiedzi zależą od zewnętrznych usług (OpenRouter i dostawcy mowy), więc potrzebne jest połączenie z internetem i klucze API."
+  # DRAFT: Karol to approve
+  ai:
+    en: "Kira is an AI product, but I also used AI assistants while writing it, for example for boilerplate and debugging. The architecture, the provider benchmarks and the confirmation-before-risky-actions design are mine."
+    pl: "Kira jest produktem opartym na AI, ale przy jej pisaniu korzystałem też z asystentów AI, np. do szablonowego kodu i debugowania. Architektura, benchmarki dostawców i projekt potwierdzeń przed ryzykownymi akcjami są moje."
 
 kite-mc-client:
   title: Kite
@@ -86,6 +118,14 @@ kite-mc-client:
   pitch:
     en: "A custom Minecraft launcher and in-game client — early development, about 70% complete."
     pl: "Własny launcher i klient do Minecrafta — wczesna faza rozwoju, gotowy w około 70%."
+  # DRAFT: Karol to approve
+  limitations:
+    en: "Early development, about 70% complete, so it is not ready for general use."
+    pl: "Wczesna faza rozwoju, gotowe w około 70%, więc nie jest jeszcze gotowe do ogólnego użytku."
+  # DRAFT: Karol to approve
+  ai:
+    en: "I used AI assistants as a coding aid. The design and the decisions about what to build are mine."
+    pl: "Używałem asystentów AI jako pomocy przy kodowaniu. Projekt i decyzje o tym, co zbudować, są moje."
 
 mmorpg-plugin:
   title: MMORPG Plugin
@@ -94,6 +134,14 @@ mmorpg-plugin:
   pitch:
     en: "An MMORPG-style Minecraft plugin: custom items with stats and rarities, enchantments, combat formulas, slayer quests, crafting, a bank and an economy — all data-driven from YAML."
     pl: "Plugin do Minecrafta w stylu MMORPG: własne przedmioty ze statystykami i rzadkością, zaklęcia, formuły walki, questy typu slayer, crafting, bank i ekonomia — wszystko sterowane danymi z plików YAML."
+  # DRAFT: Karol to approve
+  limitations:
+    en: "Superseded by Valmora, which is the rebuild of this idea. It is kept as the earlier version and is not actively developed."
+    pl: "Zastąpiony przez Valmorę, czyli przebudowę tego pomysłu. Zostaje jako wcześniejsza wersja i nie jest aktywnie rozwijany."
+  # DRAFT: Karol to approve
+  ai:
+    en: "I used AI assistants as a coding aid. The game systems and how they fit together are my design."
+    pl: "Używałem asystentów AI jako pomocy przy kodowaniu. Systemy gry i sposób ich połączenia to mój projekt."
 
 dotfiles:
   title: Starship Dotfiles
@@ -101,3 +149,11 @@ dotfiles:
   pitch:
     en: "A one-line purple Starship prompt for Windows PowerShell and Linux / WSL / macOS (zsh and bash), with one-line installers."
     pl: "Jednolinijkowy, fioletowy prompt Starship dla PowerShella w Windows oraz Linuksa / WSL / macOS (zsh i bash), z instalatorami jedną komendą."
+  # DRAFT: Karol to approve
+  limitations:
+    en: "It covers only the prompt and its installers, not a full shell or editor setup."
+    pl: "Obejmuje tylko prompt i instalatory, a nie pełną konfigurację powłoki czy edytora."
+  # DRAFT: Karol to approve
+  ai:
+    en: "I used AI assistants for help with shell scripting and the installers. The look of the prompt and what it shows are my choices."
+    pl: "Używałem asystentów AI do pomocy przy skryptach powłoki i instalatorach. Wygląd promptu i to, co pokazuje, to moje wybory."

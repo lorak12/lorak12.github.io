@@ -8,5 +8,7 @@ export default defineConfig({
     port: 4321,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // Deterministic data: never fetch live GitHub data, whatever the developer's shell has.
+    env: { GITHUB_TOKEN: "" },
   },
 });

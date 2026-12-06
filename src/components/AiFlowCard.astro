@@ -1,0 +1,88 @@
+---
+import { t } from "../i18n/t";
+import type { Lang } from "../lib/lang";
+
+interface Props {
+  lang: Lang;
+  /** Position in the grid (drives the staggered load-in). */
+  index?: number;
+}
+const { lang, index = 0 } = Astro.props;
+const steps = [
+  { label: t(lang, "flow.spec"), ai: false },
+  { label: t(lang, "flow.draft"), ai: true },
+  { label: t(lang, "flow.review"), ai: false },
+  { label: t(lang, "flow.tests"), ai: false },
+  { label: t(lang, "flow.ship"), ai: false },
+];
+---
+
+<section class="info-card flow" data-card="ai-flow" data-fx style={`--i:${index}`} aria-labelledby="flow-title">
+  <p class="kicker" id="flow-title">{t(lang, "flow.title")}</p>
+  <ol class="steps">
+    {steps.map((s) => <li class:list={["step", { ai: s.ai }]}>{s.label}</li>)}
+  </ol>
+  <p class="note">{t(lang, "flow.note")}</p>
+</section>
+
+<style>
+  .info-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-width: 0;
+    padding: 16px 18px 18px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .kicker {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .steps {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .step {
+    position: relative;
+    align-self: flex-start;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .step.ai {
+    background: var(--ai-bg);
+    color: var(--ai-ink);
+  }
+  .step:not(:last-child)::after {
+    /* Connector down to the next step. */
+    content: "";
+    position: absolute;
+    left: 18px;
+    top: 100%;
+    width: 2px;
+    height: 14px;
+    background: var(--line);
+  }
+  .note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+</style>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio options, round 2 — Karol Stróż</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#d9d9d6;font-family:system-ui,Segoe UI,sans-serif;color:#15140f;padding:32px 16px 80px}
+.intro,.opt{max-width:1200px;margin:0 auto}
+.intro{margin-bottom:36px}.intro h1{font-size:28px;margin-bottom:8px}.intro p{color:#444;line-height:1.5;max-width:75ch}
+.opt{margin-bottom:56px}
+.meta{display:flex;gap:14px;align-items:baseline;margin-bottom:10px;flex-wrap:wrap}.meta b{font-size:22px}
+.tag{background:#111;color:#fff;font-size:12px;padding:3px 9px;border-radius:99px}
+.why{color:#333;font-size:14px;line-height:1.6;margin-bottom:14px;max-width:110ch}.why i{color:#666}
+.frame{width:1200px;height:780px;overflow:hidden;border-radius:12px;box-shadow:0 12px 40px #0004;position:relative;zoom:var(--z,1)}
+.mono{font-family:ui-monospace,Consolas,Menlo,monospace}
+
+/* ===== G: Profile cards ===== */
+.G{background:#fbfaf7;display:grid;grid-template-columns:330px 1fr}
+.G aside{padding:40px 36px;display:flex;flex-direction:column}
+.G .av{width:132px;height:132px;border-radius:50%;background:conic-gradient(from 200deg,#ffb36b,#ff6b9a,#8b7bff,#ffb36b);display:grid;place-items:center;font:700 54px Georgia,serif;color:#fff;margin-bottom:22px}
+.G h1{font-size:34px;letter-spacing:-.8px;margin-bottom:12px}
+.G .rows{font-size:14px;line-height:2;color:#333}.G .rows span{color:#999;display:inline-block;width:22px}
+.G .pill{display:inline-block;background:#ffe27a;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;margin:16px 0}
+.G .bio{font-size:14px;line-height:1.6;color:#333}
+.G .cta{margin-top:auto;display:flex;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:8px;box-shadow:0 2px 12px #0001;width:fit-content;font-size:13px}
+.G .cta b{background:#15140f;color:#fff;border-radius:8px;padding:8px 14px;font-weight:600}
+.G .cta u{text-decoration:none;color:#555;padding:0 6px}
+.G main{padding:40px 36px 0 0}
+.G .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.G .head h2{font-size:22px}
+.G .sw{display:flex;background:#fff;border-radius:99px;padding:4px;box-shadow:0 2px 10px #0001;font-size:12px;gap:2px}
+.G .sw span{padding:6px 12px;border-radius:99px;color:#777}.G .sw .on{background:#15140f;color:#fff}
+.G .grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:128px;gap:14px}
+.c{background:#fff;border-radius:20px;padding:18px;box-shadow:0 2px 14px #0000000d;overflow:hidden;position:relative}
+.c small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#999;font-weight:600}
+.c h4{font-size:19px;letter-spacing:-.3px;margin:6px 0 4px}.c p{font-size:13px;color:#666;line-height:1.45}
+.ask{grid-column:span 2;grid-row:span 2;background:#15140f;color:#fff}
+.ask small{color:#ffe27a}
+.ask .m{font-size:13px;border-radius:12px;padding:9px 12px;margin-top:10px;line-height:1.45;max-width:90%}
+.ask .u{background:#2a2924;margin-left:auto}.ask .a{background:#fff;color:#15140f}
+.ask .in{position:absolute;left:14px;right:14px;bottom:14px;background:#2a2924;border-radius:12px;padding:11px 14px;font-size:13px;color:#aaa;display:flex;justify-content:space-between}
+.ask .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;position:absolute;bottom:62px;left:18px;right:18px}
+.ask .chips i{font-style:normal;font-size:12px;border:1px solid #444;border-radius:99px;padding:4px 10px;color:#ccc}
+.gh{grid-column:span 2}
+.heat{display:grid;grid-template-columns:repeat(26,1fr);gap:3px;margin-top:8px;max-height:50px;overflow:hidden}
+.heat i{aspect-ratio:1;border-radius:2px;background:#eaf3e4}
+.flow{grid-column:span 2}
+.flow .st{display:flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;flex-wrap:nowrap}
+.flow .st span{background:#f3f1ea;border-radius:8px;padding:6px 9px;white-space:nowrap}
+.flow .st span.ai{background:#ece9ff;color:#4b3fd1;font-weight:600}.flow .st em{color:#bbb;font-style:normal}
+.pj{grid-column:span 1;grid-row:span 2;padding:0;display:flex;flex-direction:column}
+.pj .th{height:96px}.pj .bd{padding:14px 16px}
+.t1{background:linear-gradient(135deg,#ffd9a8,#ff9fc4)}.t2{background:linear-gradient(135deg,#b6e3ff,#c9b8ff)}.t3{background:linear-gradient(135deg,#b9f5d0,#9ad6ff)}.t4{background:linear-gradient(135deg,#ffe27a,#ffb36b)}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}.tags i{font-style:normal;font-size:11px;background:#f3f1ea;border-radius:6px;padding:2px 7px;color:#555}
+.now{grid-column:span 2}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fbf71;margin-right:6px}
+
+/* ===== H: Model card + playground ===== */
+.H{background:#fff;color:#1b1f24;font-size:14px}
+.H .bar{height:56px;border-bottom:1px solid #e6e8eb;display:flex;align-items:center;padding:0 32px;gap:22px;font-size:14px}
+.H .bar b{font-size:20px}.H .bar span{color:#555}.H .bar .r{margin-left:auto;display:flex;gap:10px;align-items:center}
+.H .btn{border:1px solid #d5d8dc;border-radius:8px;padding:6px 12px;font-size:13px;background:#fff}
+.H .btn.y{background:#ffd21e;border-color:#ffd21e;font-weight:600}
+.H .title{padding:26px 32px 0}
+.H .title h1{font-size:26px;font-weight:600;display:flex;gap:8px;align-items:center}.H .title h1 span{color:#999;font-weight:400}
+.H .tg{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}.H .tg i{font-style:normal;background:#f3f4f6;border-radius:8px;padding:4px 10px;font-size:13px;color:#444}
+.H .tg i.g{background:#e8f8ee;color:#157f43}.H .tg i.p{background:#f0ecff;color:#5238d6}.H .tg i.o{background:#fff2dd;color:#a35c00}
+.H .tabs{display:flex;gap:26px;border-bottom:1px solid #e6e8eb;padding:0 32px;color:#666;margin-top:6px}.H .tabs span{padding:10px 0}.H .tabs .on{color:#1b1f24;border-bottom:2px solid #ffb000;font-weight:600}
+.H .body{display:grid;grid-template-columns:1fr 360px;gap:32px;padding:24px 32px}
+.H h3{font-size:19px;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid #eee}
+.H .doc p{line-height:1.65;color:#333;margin-bottom:16px}
+.H table{width:100%;border-collapse:collapse;margin:6px 0 18px;font-size:13.5px}
+.H th{text-align:left;color:#777;font-weight:500;font-size:12px;padding:7px 8px;border-bottom:1px solid #e6e8eb}
+.H td{padding:9px 8px;border-bottom:1px solid #f0f1f3}
+.H .bar2{height:6px;background:#eef0f2;border-radius:3px;width:120px;display:inline-block;vertical-align:middle}.H .bar2 i{display:block;height:100%;background:#ffb000;border-radius:3px}
+.H code{background:#f3f4f6;border-radius:5px;padding:1px 6px;font-size:12.5px}
+.H .rail .box{border:1px solid #e6e8eb;border-radius:12px;padding:14px;margin-bottom:16px}
+.H .rail .box h5{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#777;margin-bottom:10px;display:flex;justify-content:space-between}
+.H .rail .box h5 b{color:#157f43;text-transform:none;letter-spacing:0;font-weight:500}
+.H .inp{border:1px solid #d5d8dc;border-radius:8px;padding:10px 12px;color:#999;font-size:13px;display:flex;justify-content:space-between}
+.H .ex{margin-top:10px;display:flex;flex-direction:column;gap:6px}.H .ex span{font-size:12.5px;background:#f6f7f8;border-radius:6px;padding:6px 9px;color:#444}
+.H .out{margin-top:12px;background:#f6f7f8;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.55;color:#222}
+.H .sp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.H .sp div{border:1px solid #e6e8eb;border-radius:8px;padding:8px 10px;font-size:13px}.H .sp small{display:block;color:#888;font-size:11px}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Round 2: Profile Cards + Model Card, with AI built in</h1>
+  <p>Based on your two reactions: the Model Card idea (F) and dinq.me/keith (a fixed identity sidebar plus a grid of live data cards). Both mockups below use your real projects. Everything shown as an "answer" is what the real assistant would say, grounded only in your CV and project data.</p>
+</div>
+
+<!-- ============ G ============ -->
+<section class="opt">
+  <div class="meta"><b>G · Profile Cards</b><span class="tag">closest to dinq.me</span></div>
+  <p class="why">A fixed identity column on the left (who you are, availability, CV, contact) and a bento grid of cards on the right, each one a small piece of evidence: an <b>Ask Karol</b> assistant, a "how I work with AI" pipeline card, a live GitHub heatmap, one card per project, "now building", stack. The headline reads "As a front-end engineer who builds with AI", like DINQ's "As a Agentic engineer". The small switcher top right (Cards / Model card / Terminal / Chat) is borrowed from #180 ashutoshcodes, which offers 9 "interfaces" for one résumé. It's pure front-end showmanship and a good conversation starter in interviews. <i>Sidebar layout and cards: dinq.me/keith, #22 devakshay, #34 dinokage, #102 bucharitesh.</i></p>
+  <div class="frame G">
+    <aside>
+      <div class="av">K</div>
+      <h1>Karol Stróż</h1>
+      <div class="rows"><div><span>▣</span>Front-end focused full-stack</div><div><span>◎</span>Warsaw University of Technology</div><div><span>✉</span>karolstroz34@gmail.com</div><div><span>⌖</span>Warsaw · remote</div><div><span>◷</span>14:20 (UTC +01:00)</div></div>
+      <div class="pill">Front-end engineer · AI builder</div>
+      <p class="bio">Building web apps in React and Next.js, plus the LLM and voice tooling behind them. Open to part-time remote roles.</p>
+      <div class="cta"><b>Download CV</b><u>Contact</u><u>GitHub</u></div>
+    </aside>
+    <main>
+      <div class="head"><h2>As a front-end engineer who builds with AI</h2><div class="sw"><span class="on">Cards</span><span>Model card</span><span>Terminal</span><span>Chat</span></div></div>
+      <div class="grid">
+        <div class="c ask"><small>✦ Ask Karol</small>
+          <div class="m u">What would you build first on our team?</div>
+          <div class="m a">Based on Karol's work: probably a streaming chat UI. He built one for <b>Kira</b> (React + Electron, Whisper, OpenRouter).</div>
+          <div class="chips"><i>Strongest front-end project?</i><i>How do you use AI?</i><i>Availability?</i></div>
+          <div class="in"><span>Ask anything about Karol…</span><span>⏎</span></div></div>
+        <div class="c gh"><small>GitHub · live</small><h4>lorak12</h4><div class="heat" id="heat"></div></div>
+        <div class="c flow"><small>How I work with AI</small>
+          <div class="st"><span>Spec</span><em>→</em><span class="ai">Claude drafts</span><em>→</em><span>I review</span><em>→</em><span>Tests</span><em>→</em><span>Ship</span></div>
+          <p style="margin-top:12px">I use AI for speed, never for judgment. Every project page shows what it did and what I did.</p></div>
+        <div class="c pj"><div class="th t1"></div><div class="bd"><small>Flagship</small><h4>Valmora</h4><p>RPG engine for Minecraft servers.</p><div class="tags"><i>Java</i><i>Next.js</i></div></div></div>
+        <div class="c pj"><div class="th t2"></div><div class="bd"><small>AI · 2026</small><h4>Kira</h4><p>Voice assistant for Windows.</p><div class="tags"><i>Electron</i><i>Whisper</i></div></div></div>
+        <div class="c pj"><div class="th t3"></div><div class="bd"><small>AI · 2026</small><h4>RVC Voice Kit</h4><p>Voice cloning, one script.</p><div class="tags"><i>Python</i><i>CUDA</i></div></div></div>
+        <div class="c pj"><div class="th t4"></div><div class="bd"><small>Web · 2024</small><h4>Quizly</h4><p>Quiz platform, auth + DB.</p><div class="tags"><i>Next.js</i><i>Prisma</i></div></div></div>
+        <div class="c now"><small>Now</small><h4><span class="dot"></span>Building Kira and Valmora</h4><p>Last commit 2 days ago · open to work</p></div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ============ H ============ -->
+<section class="opt">
+  <div class="meta"><b>H · Model Card + Playground</b><span class="tag">F, done properly</span></div>
+  <p class="why">Where F fell short: it only <i>looked</i> like a model page. This one copies the real structure of a Hugging Face model page, so every part has a job. Tag chips = skills, README = about, "Evaluations" table = projects, "Limitations" = an honest, charming section recruiters remember. The right rail has an <b>Inference widget</b>: that is where the live AI lives. Visitors ask the "model" questions, with clickable examples, and the answer comes back with sources. Light, white, a yellow accent. Reads clearly, and the AI is the page's centrepiece instead of a badge. <i>Structure: Hugging Face model pages, #180 ashutoshcodes "Model Card Resume", #45 chauhan-mihir.</i></p>
+  <div class="frame H">
+    <div class="bar"><b>✦ karol.dev</b><span>Projects</span><span>Playground</span><span>Docs</span><div class="r"><span class="btn">EN / PL</span><span class="btn y">Hire Karol</span></div></div>
+    <div class="title"><h1>karol-stroz <span>/</span> frontend-ai-v1 <span class="btn" style="font-size:12px;font-weight:400">♡ 7 projects</span></h1>
+      <div class="tg"><i class="g">● open to work</i><i class="p">front-end</i><i>full-stack</i><i class="p">llm-apps</i><i>react</i><i>next.js</i><i>typescript</i><i class="o">remote</i><i>EN C1 · PL</i></div></div>
+    <div class="tabs"><span class="on">Model card</span><span>Projects 7</span><span>Playground</span><span>Changelog</span></div>
+    <div class="body">
+      <div class="doc">
+        <h3>Model description</h3>
+        <p>Front-end focused full-stack developer, first-year Applied CS at Warsaw University of Technology and member of its Google Developer Group. Builds the tools they want to use: <code>Kira</code>, a voice assistant; <code>Valmora</code>, an RPG engine; <code>RVC Voice Kit</code>, a voice-cloning kit.</p>
+        <h3>Evaluations</h3>
+        <table><tr><th>Project</th><th>Task</th><th>Stack</th><th>Status</th></tr>
+          <tr><td><b>Kira</b></td><td>voice assistant</td><td><code>Electron</code> <code>Whisper</code></td><td><span class="bar2"><i style="width:60%"></i></span> wip</td></tr>
+          <tr><td><b>Valmora</b></td><td>game engine</td><td><code>Java</code> <code>Next.js</code></td><td><span class="bar2"><i style="width:45%"></i></span> wip</td></tr>
+          <tr><td><b>RVC Voice Kit</b></td><td>voice cloning</td><td><code>Python</code> <code>CUDA</code></td><td><span class="bar2"><i style="width:100%"></i></span> live</td></tr>
+          <tr><td><b>Quizly</b></td><td>quiz platform</td><td><code>Next.js</code> <code>Prisma</code></td><td><span class="bar2"><i style="width:100%"></i></span> done</td></tr></table>
+        <h3>Limitations</h3>
+        <p>Still a student: strongest on the front end, growing on infra. May over-engineer a side project. Fixes bugs faster than it names variables.</p>
+      </div>
+      <div class="rail">
+        <div class="box"><h5>Inference · Ask this model <b>● live</b></h5>
+          <div class="inp"><span>Ask about Karol's work…</span><span>⏎</span></div>
+          <div class="ex"><span>Which project best shows LLM skills?</span><span>How does Karol use AI to code?</span><span>Is he available for remote work?</span></div>
+          <div class="out"><b>Kira.</b> Electron + React app with local Whisper speech-to-text and OpenRouter LLMs. <span style="color:#157f43">Sources: kira.md · github/lorak12/kira</span></div></div>
+        <div class="box"><h5>Specs</h5><div class="sp"><div><small>Training</small>Applied CS, year 1</div><div><small>Languages</small>EN C1 · PL</div><div><small>Timezone</small>UTC+1</div><div><small>Latency</small>replies in 24h</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const fit=()=>{document.documentElement.style.setProperty('--z',Math.min(1,(innerWidth-32)/1200))};fit();addEventListener('resize',fit);
+const h=document.getElementById('heat');let s=7;const r=()=>(s=(s*9301+49297)%233280)/233280;
+const col=['#eaf3e4','#c6e6b8','#8fd16f','#4faa3a','#2d7a2a'];
+for(let i=0;i<26*7;i++){const e=document.createElement('i');const v=r();e.style.background=col[v<.35?0:v<.6?1:v<.8?2:v<.93?3:4];h.appendChild(e)}
+</script>
+</body>
+</html>

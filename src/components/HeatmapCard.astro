@@ -1,0 +1,89 @@
+---
+import { GITHUB_USER } from "../../site.config.mjs";
+import { t } from "../i18n/t";
+import type { Lang } from "../lib/lang";
+import { heatCells } from "../lib/contributions";
+
+interface Props {
+  lang: Lang;
+  /** Position in the grid (drives the staggered load-in). */
+  index?: number;
+  /** Daily counts per week, oldest first (build-time data). */
+  weeks: number[][];
+}
+const { lang, weeks, index = 0 } = Astro.props;
+const WEEKS = 26;
+const { cells, total } = heatCells(weeks, WEEKS);
+const label = `${total} ${t(lang, "heat.summary")}`;
+---
+
+<section class="info-card heat" data-card="heatmap" data-fx style={`--i:${index}`} aria-labelledby="heat-title">
+  <p class="kicker" id="heat-title">{t(lang, "heat.title")}</p>
+  <a class="user" href={`https://github.com/${GITHUB_USER}`}>{GITHUB_USER}</a>
+  <div class="cells" role="img" aria-label={label}>
+    {cells.map((c) => <i data-level={c.level} />)}
+  </div>
+  <p class="total">{label}</p>
+</section>
+
+<style>
+  .info-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    min-width: 0;
+    padding: 16px 18px 18px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .kicker {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .user {
+    align-self: flex-start;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    text-decoration: none;
+  }
+  .user:hover {
+    text-decoration: underline;
+  }
+  .cells {
+    display: grid;
+    grid-template-rows: repeat(7, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 3px;
+    margin-top: var(--sp-1);
+  }
+  .cells i {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: #ebedf0;
+  }
+  .cells i[data-level="1"] {
+    background: #c6e6b8;
+  }
+  .cells i[data-level="2"] {
+    background: #8fd07a;
+  }
+  .cells i[data-level="3"] {
+    background: #4dac4e;
+  }
+  .cells i[data-level="4"] {
+    background: #1f7a3a;
+  }
+  .total {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+</style>
