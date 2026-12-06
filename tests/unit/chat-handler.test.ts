@@ -124,6 +124,36 @@ describe("chat handler", () => {
     expect(trailer?.fallback).toBe(true);
   });
 
+  it("logs the error, not the visitor's message, when the model fails", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const boom = new Error("boom");
+      const before = make({ streamModel: () => { throw boom; } });
+      await before.handler(post({ message: "SECRET-QUESTION", lang: "en" }));
+      const mid = make({ streamModel: async function* () { yield "p"; throw boom; } });
+      await (await mid.handler(post({ message: "SECRET-QUESTION", lang: "en" }))).text();
+      expect(spy).toHaveBeenCalledTimes(2);
+      for (const call of spy.mock.calls) {
+        expect(call).toEqual(["[chat] model error", boom]);
+      }
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("scopes the offline answer to the requested project", async () => {
+    const k: Knowledge = {
+      ...knowledge,
+      items: [
+        ...knowledge.items,
+        { slug: "valmora", title: "Valmora", keywords: ["kira", "valmora"], answer: { en: "Valmora: game", pl: "Valmora: gra" } },
+      ],
+    };
+    const { handler } = make({ knowledge: k, hasKey: false });
+    const { trailer } = splitStream(await (await handler(post({ message: "kira", lang: "en", scope: "valmora" }))).text());
+    expect(trailer?.sources).toEqual(["valmora"]);
+  });
+
   it("falls back when streamModel throws mid-stream", async () => {
     const { handler } = make({
       streamModel: async function* () {

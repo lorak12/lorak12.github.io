@@ -22,8 +22,8 @@ const json = (status: number, error: string) =>
 export function createChatHandler(deps: ChatDeps): (req: Request) => Promise<Response> {
   const { knowledge, limiter, hasKey, streamModel } = deps;
 
-  const fallback = (message: string, lang: Lang, status = 200) => {
-    const { text, sources } = fallbackAnswer(message, knowledge.items, lang);
+  const fallback = (message: string, lang: Lang, scope?: string, status = 200) => {
+    const { text, sources } = fallbackAnswer(message, knowledge.items, lang, scope);
     return new Response(text + encodeTrailer({ sources, fallback: true }), { status, headers: TEXT });
   };
 
@@ -43,12 +43,12 @@ export function createChatHandler(deps: ChatDeps): (req: Request) => Promise<Res
     const key = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
     if (!limiter.allow(key)) {
       const msg = parsed.ok ? parsed.value.message : "";
-      return fallback(msg, parsed.ok ? parsed.value.lang : "en", 429);
+      return fallback(msg, parsed.ok ? parsed.value.lang : "en", parsed.ok ? parsed.value.scope : undefined, 429);
     }
     if (!parsed.ok) return json(parsed.status, parsed.error);
     const { message, lang, scope } = parsed.value;
 
-    if (!hasKey) return fallback(message, lang);
+    if (!hasKey) return fallback(message, lang, scope);
 
     let iterator: AsyncIterator<string>;
     let first: IteratorResult<string>;
@@ -57,8 +57,9 @@ export function createChatHandler(deps: ChatDeps): (req: Request) => Promise<Res
         Symbol.asyncIterator
       ]();
       first = await iterator.next();
-    } catch {
-      return fallback(message, lang);
+    } catch (err) {
+      console.error("[chat] model error", err); // the error only, never the visitor's message
+      return fallback(message, lang, scope);
     }
 
     const enc = new TextEncoder();
@@ -77,9 +78,10 @@ export function createChatHandler(deps: ChatDeps): (req: Request) => Promise<Res
           controller.enqueue(
             enc.encode(encodeTrailer({ sources: extractSources(full, knowledge.slugs), fallback: false })),
           );
-        } catch {
+        } catch (err) {
+          console.error("[chat] model error", err);
           // Mid-stream failure: the client has already received `full`; finish with the keyword answer.
-          const fb = fallbackAnswer(message, knowledge.items, lang);
+          const fb = fallbackAnswer(message, knowledge.items, lang, scope);
           controller.enqueue(
             enc.encode((full ? "\n\n" : "") + fb.text + encodeTrailer({ sources: fb.sources, fallback: true })),
           );
