@@ -170,7 +170,10 @@ test.describe("global shortcuts", () => {
     await expect(palette(page)).toBeHidden();
     const text = await help(page).innerText();
     for (const k of ["Ctrl", "K", "/", "L", "C", "?", "Esc"]) expect(text).toContain(k);
-    expect(text).not.toMatch(/map|G|Enter/i);
+    expect(text).not.toMatch(/map/i);
+    const kbds = await help(page).locator("kbd").allInnerTexts();
+    expect(kbds).not.toContain("G");
+    expect(kbds).not.toContain("Enter");
     await page.keyboard.press("Escape");
     await expect(help(page)).toBeHidden();
   });
