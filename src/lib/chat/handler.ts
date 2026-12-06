@@ -1,9 +1,9 @@
 import type { Knowledge } from "../knowledge";
 import type { Lang } from "../lang";
-import { fallbackAnswer } from "./fallback";
-import { validateRequest, type RateLimiter } from "./guard";
-import { buildSystemPrompt } from "./prompt";
-import { encodeTrailer, extractSources, TRAILER_SEP } from "./protocol";
+import { fallbackAnswer } from "./fallback.js";
+import { validateRequest, type RateLimiter } from "./guard.js";
+import { buildSystemPrompt } from "./prompt.js";
+import { encodeTrailer, extractSources, TRAILER_SEP } from "./protocol.js";
 
 export interface ChatDeps {
   knowledge: Knowledge;

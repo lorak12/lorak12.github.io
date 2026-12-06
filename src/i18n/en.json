@@ -1,5 +1,4 @@
 {
-  "hero.title": "Software that listens, thinks and plays — every project I've built, mapped.",
   "cta.cv": "Download CV",
   "cta.email": "Email me",
   "palette.placeholder": "Search projects and actions...",
@@ -15,7 +14,6 @@
   "empty.projects": "No projects to show yet.",
   "notfound.title": "Page not found",
   "lang.switch": "Przełącz na polski",
-  "hero.titleEm": "mapped",
   "hero.status": "open to work · remote / Warsaw",
   "nav.home": "Home",
   "nav.skip": "Skip to content",
