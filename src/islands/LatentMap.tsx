@@ -14,7 +14,7 @@ import { nearestInDirection, type Dir } from "../lib/nav";
 import type { Lang } from "../lib/lang";
 import "./LatentMap.css";
 
-type Dot = ProjectData;
+type Dot = ProjectData & { x: number; y: number };
 
 interface Props {
   lang: Lang;

@@ -1,0 +1,230 @@
+---
+import { t } from "../i18n/t";
+import type { Lang } from "../lib/lang";
+import { CLUSTERS, type ClusterId } from "../lib/layout";
+import { hasAi, pickText, type Project } from "../lib/projects";
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  href: string;
+  /** Position in the grid (drives the staggered load-in). */
+  index: number;
+}
+const { project: p, lang, href, index } = Astro.props;
+
+const pitch = pickText(p.pitch, lang, p.description);
+const ai = hasAi(p);
+const kicker = [p.flagship ? t(lang, "card.flagship") : CLUSTERS[p.cluster].label[lang], p.year].filter(Boolean).join(" · ");
+const stack = p.stack.slice(0, 3);
+
+// Gradient thumbnail per cluster, nudged per project so neighbours never look identical.
+const PALETTE: Record<ClusterId, [string, string, string]> = {
+  llm: ["#c9b8ff", "#9ad6ff", "#f2d6ff"],
+  games: ["#ffd9a8", "#ff9fc4", "#ffe9c7"],
+  tools: ["#b9f5d0", "#9ad6ff", "#e2fbe9"],
+  web: ["#ffe27a", "#ffb36b", "#fff1c2"],
+  other: ["#e9e4d8", "#cfc6b4", "#f6f2e8"],
+};
+const hash = [...p.slug].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const [c1, c2, c3] = PALETTE[p.cluster];
+const angle = 110 + (hash % 70);
+const glowX = 20 + (hash % 60);
+const thumbStyle = `--c1:${c1};--c2:${c2};--c3:${c3};--angle:${angle}deg;--gx:${glowX}%`;
+const id = `card-${p.slug}`;
+---
+
+<a
+  class="card project-card"
+  data-project-card
+  data-slug={p.slug}
+  data-fx
+  href={href}
+  style={`--i:${index}`}
+  aria-labelledby={`${id}-title`}
+  aria-describedby={`${id}-desc ${id}-badges`}
+>
+  <div class="thumb" style={thumbStyle} aria-hidden="true">
+    {p.screenshot ? <img src={p.screenshot} alt="" loading="lazy" decoding="async" /> : <span class="glyph">{p.title.charAt(0)}</span>}
+    <span class="go">
+      <svg viewBox="0 0 24 24"><path d="M8 16 16 8m0 0H9.5M16 8v6.5" /></svg>
+    </span>
+  </div>
+  <div class="body">
+    <p class="kicker">{kicker}</p>
+    <h3 class="title" id={`${id}-title`}>{p.title}</h3>
+    <div id={`${id}-desc`} class="desc">
+      {pitch && <p class="pitch">{pitch}</p>}
+      {stack.length > 0 && <ul class="chips stack">{stack.map((s) => <li class="chip">{s}</li>)}</ul>}
+    </div>
+  </div>
+  <ul class="chips badges" id={`${id}-badges`}>
+    <li class="chip chip-status" data-status={p.status}>{t(lang, `status.${p.status}`)}</li>
+    {ai && <li class="chip chip-ai">{t(lang, "card.ai")}</li>}
+  </ul>
+</a>
+
+<style>
+  .project-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      transform var(--dur-2) var(--ease-out),
+      box-shadow var(--dur-2) var(--ease-out);
+  }
+  .project-card:hover {
+    color: var(--text);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+  .project-card:focus-visible {
+    outline-offset: 4px;
+  }
+
+  .thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 104px;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 90% at var(--gx) 0%, var(--c3) 0%, transparent 55%),
+      linear-gradient(var(--angle), var(--c1), var(--c2));
+  }
+  .thumb::after {
+    /* Fine grain so the gradient doesn't band. */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(255 255 255 / 0.35) 1px, transparent 1.2px);
+    background-size: 6px 6px;
+    mix-blend-mode: soft-light;
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .glyph {
+    position: absolute;
+    right: 14px;
+    bottom: -14px;
+    font-size: 88px;
+    transform-origin: 70% 100%;
+    font-weight: 750;
+    letter-spacing: -0.06em;
+    line-height: 1;
+    color: rgb(255 255 255 / 0.72);
+    text-shadow: 0 6px 24px rgb(21 20 15 / 0.12);
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  .project-card:hover .glyph {
+    transform: scale(1.08) rotate(-4deg);
+  }
+  .go {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.85);
+    color: var(--text);
+    opacity: 0;
+    transform: translate(-4px, 4px);
+    transition:
+      opacity var(--dur-2) var(--ease-out),
+      transform var(--dur-2) var(--ease-out);
+  }
+  .go svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .project-card:hover .go,
+  .project-card:focus-visible .go {
+    opacity: 1;
+    transform: none;
+  }
+
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px 16px;
+  }
+  .kicker {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .title {
+    font-size: 18px;
+    letter-spacing: -0.025em;
+  }
+  .desc {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--sp-3);
+  }
+  .pitch {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  .stack {
+    margin-top: auto;
+  }
+  .badges {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 1;
+    max-width: calc(100% - 56px);
+  }
+  .badges .chip {
+    background: rgb(255 255 255 / 0.88);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgb(21 20 15 / 0.06);
+    backdrop-filter: blur(6px);
+  }
+  .badges .chip-ai {
+    background: var(--ai-bg);
+    color: var(--ai-ink);
+  }
+  /* Four narrow columns (1024-1279px): keep the stack to one line. */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .stack li:nth-child(n + 3) {
+      display: none;
+    }
+    .body {
+      padding: 12px 14px 14px;
+    }
+  }
+</style>

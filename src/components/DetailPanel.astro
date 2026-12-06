@@ -101,7 +101,7 @@ const statusLabels = JSON.stringify({
   const aside = document.getElementById("detail");
   const raw = document.getElementById("projects-data")?.textContent;
   if (aside && raw) {
-    const items: ProjectData[] = JSON.parse(raw);
+    const items: (ProjectData & { x: number; y: number })[] = JSON.parse(raw);
     const statusLabels = JSON.parse(aside.dataset.statusLabels ?? "{}");
     const lang = document.documentElement.lang === "pl" ? "pl" : "en";
     const pad = (n: number) => String(n).padStart(2, "0");

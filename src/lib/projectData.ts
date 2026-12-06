@@ -2,14 +2,12 @@ import type { ClusterId } from "./layout";
 
 export type Status = "live" | "wip" | "archived";
 
-/** One entry of the home page's `#projects-data` JSON (read by the map, palette and detail panel). */
+/** One entry of the home page's `#projects-data` JSON (read by the palette and card scripts). */
 export interface ProjectData {
   slug: string;
   title: string;
   pitch: string;
   cluster: ClusterId;
-  x: number;
-  y: number;
   live: string | null;
   code: string | null;
   href: string;

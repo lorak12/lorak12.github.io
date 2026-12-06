@@ -79,5 +79,21 @@
   "list.count.other": "{n} projektu",
   "about.title": "O mnie",
   "about.body": "Jestem studentem pierwszego roku Informatyki Stosowanej na Politechnice Warszawskiej i członkiem Google Developer Group PW. Buduję narzędzia, z których sam chcę korzystać: asystenta głosowego z AI dla Windows, modułowy silnik RPG dla serwerów Minecraft, zestaw do klonowania głosu instalowany jednym skryptem oraz aplikacje webowe w React i Next.js. Szybko uczę się nowych technologii, dobrze pracuję zdalnie, znam angielski na poziomie C1 i szukam pracy zdalnej w niepełnym wymiarze, którą pogodzę ze studiami.",
-  "sheet.close": "Zamknij"
+  "sheet.close": "Zamknij",
+  "home.headline": "Jako front-end developer, który buduje z AI",
+  "home.headlineEm": "buduje z AI",
+  "home.projects": "Projekty",
+  "sidebar.label": "Profil",
+  "sidebar.focus": "Specjalizacja",
+  "sidebar.focusValue": "Full-stack z naciskiem na front-end",
+  "sidebar.university": "Uczelnia",
+  "sidebar.universityValue": "Politechnika Warszawska",
+  "sidebar.email": "E-mail",
+  "sidebar.location": "Lokalizacja",
+  "sidebar.locationValue": "Warszawa · zdalnie",
+  "sidebar.localTime": "Czas lokalny",
+  "sidebar.bio": "Tworzę aplikacje webowe w React i Next.js oraz narzędzia AI, z których sam chcę korzystać: asystenta głosowego, zestaw do klonowania głosu, silnik RPG. Szukam pracy zdalnej w niepełnym wymiarze.",
+  "cta.contact": "Kontakt",
+  "card.flagship": "Flagowy",
+  "card.ai": "AI"
 }

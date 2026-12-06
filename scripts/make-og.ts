@@ -30,7 +30,7 @@ function inlineFonts(cssFile: string): string {
     .join("\n");
 }
 const fonts = [
-  inlineFonts("@fontsource/instrument-serif/400.css"),
+  inlineFonts("@fontsource-variable/inter/index.css"),
   inlineFonts("@fontsource-variable/jetbrains-mono/index.css"),
 ].join("\n");
 
@@ -74,7 +74,7 @@ function card(lang: "en" | "pl"): string {
       padding-bottom:20px;border-bottom:1px solid #2a2b26;}
     .top .slash{color:#2a2b26;margin:0 10px}
     .lang{letter-spacing:.12em;text-transform:uppercase;color:#e8e6df}
-    h1{font-family:"Instrument Serif",serif;font-weight:400;font-size:80px;line-height:1;letter-spacing:-.01em;
+    h1{font-family:"Inter Variable",sans-serif;font-weight:600;font-size:80px;line-height:1;letter-spacing:-.01em;
       max-width:780px;margin-top:56px;}
     em{font-style:normal;color:#ff8a3d}
     .plot{position:absolute;right:64px;top:132px;width:320px;height:260px;border:1px solid #2a2b26;}
@@ -82,7 +82,7 @@ function card(lang: "en" | "pl"): string {
     .bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;font-size:22px;
       padding-top:20px;border-top:1px solid #2a2b26;}
     .who{display:flex;gap:20px;align-items:center}
-    .name{font-family:"Instrument Serif",serif;font-size:32px;line-height:1}
+    .name{font-family:"Inter Variable",sans-serif;font-size:32px;line-height:1}
     .muted{color:#8a877d}
     .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff8a3d;margin-right:10px;
       vertical-align:2px}
@@ -104,7 +104,7 @@ for (const lang of ["en", "pl"] as const) {
   await page.setContent(card(lang));
   const loaded = await page.evaluate(async () => {
     await document.fonts.ready;
-    return ["80px 'Instrument Serif'", "22px 'JetBrains Mono Variable'"].every((f) => document.fonts.check(f, "Aa"));
+    return ["600 80px 'Inter Variable'", "22px 'JetBrains Mono Variable'"].every((f) => document.fonts.check(f, "Aa"));
   });
   if (!loaded) throw new Error("OG card fonts failed to load");
   await page.screenshot({ path: `public/og-${lang}.png`, type: "png" });

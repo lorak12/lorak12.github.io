@@ -8,16 +8,22 @@ import type { Lang } from "../lib/lang";
 interface Props {
   lang: Lang;
   path: string;
+  /** Hide the brand link (the home sidebar already carries the identity). */
+  bare?: boolean;
 }
-const { lang, path } = Astro.props;
+const { lang, path, bare = false } = Astro.props;
 ---
 
 <a class="skip" href="#main">{t(lang, "nav.skip")}</a>
-<header class="site-header">
-  <a class="brand" href={`/${lang}/`} aria-label={`${OWNER.name} — ${t(lang, "nav.home")}`}>
-    <span class="mark" aria-hidden="true"></span>
-    <span>{OWNER.name}</span>
-  </a>
+<header class:list={["site-header", { bare }]}>
+  {
+    !bare && (
+      <a class="brand" href={`/${lang}/`} aria-label={`${OWNER.name} — ${t(lang, "nav.home")}`}>
+        <span class="mark" aria-hidden="true" />
+        <span>{OWNER.name}</span>
+      </a>
+    )
+  }
   <div class="tools">
     <slot />
     <button type="button" class="tool" data-open-palette hidden aria-label={t(lang, "header.palette")} aria-keyshortcuts="Control+K Meta+K">
@@ -45,8 +51,9 @@ const { lang, path } = Astro.props;
     top: -100px;
     z-index: 10;
     padding: var(--sp-2) var(--sp-3);
-    background: var(--signal);
-    color: var(--ink-0);
+    border-radius: var(--radius-1);
+    background: var(--text);
+    color: var(--bg);
     font-size: var(--fs-14);
   }
   .skip:focus {
@@ -61,24 +68,24 @@ const { lang, path } = Astro.props;
     border-bottom: 1px solid var(--line);
     font-size: var(--fs-14);
   }
+  .site-header.bare {
+    justify-content: flex-end;
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
   .brand {
     display: inline-flex;
     align-items: center;
     gap: var(--sp-2);
+    font-weight: 600;
     text-decoration: none;
     min-height: 32px;
   }
   .mark {
-    width: 9px;
-    height: 9px;
-    border: 1px solid var(--signal);
-    position: relative;
-  }
-  .mark::after {
-    content: "";
-    position: absolute;
-    inset: 2px;
-    background: var(--signal);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: conic-gradient(from 200deg, #ffb36b, #ff6b9a, #8b7bff, #ffb36b);
   }
   .tool {
     display: inline-flex;
@@ -87,8 +94,8 @@ const { lang, path } = Astro.props;
     padding: 0 var(--sp-2);
     border: 1px solid var(--line);
     border-radius: var(--radius-1);
-    background: none;
-    color: var(--fg-muted);
+    background: var(--surface);
+    color: var(--muted);
     font: inherit;
     cursor: pointer;
   }
@@ -100,8 +107,8 @@ const { lang, path } = Astro.props;
     border-color: transparent;
   }
   .tool:hover {
-    border-color: var(--signal);
-    color: var(--fg);
+    border-color: var(--text);
+    color: var(--text);
   }
   .tools {
     display: flex;

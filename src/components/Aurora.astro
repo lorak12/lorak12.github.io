@@ -1,0 +1,48 @@
+---
+// Soft warm background wash behind the home. Static for now; the wow layer animates it later.
+---
+
+<div class="aurora" aria-hidden="true">
+  <span class="blob a"></span>
+  <span class="blob b"></span>
+  <span class="blob c"></span>
+</div>
+
+<style>
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.55;
+  }
+  .a {
+    width: 46vw;
+    height: 46vw;
+    top: -22vw;
+    right: -8vw;
+    background: radial-gradient(circle, #ffe7a3 0%, transparent 70%);
+  }
+  .b {
+    width: 38vw;
+    height: 38vw;
+    top: 30vh;
+    right: 18vw;
+    background: radial-gradient(circle, #ffd3e2 0%, transparent 70%);
+    opacity: 0.4;
+  }
+  .c {
+    width: 40vw;
+    height: 40vw;
+    bottom: -20vw;
+    left: -12vw;
+    background: radial-gradient(circle, #ddd6ff 0%, transparent 70%);
+    opacity: 0.45;
+  }
+</style>

@@ -1,5 +1,5 @@
 ---
-import "@fontsource/instrument-serif/400.css";
+import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import "../styles/tokens.css";
 import "../styles/global.css";
@@ -18,8 +18,10 @@ interface Props {
   path: string;
   /** Pages that must not be indexed (404): robots noindex, no canonical or hreflang alternates. */
   noindex?: boolean;
+  /** Header without the brand link (home: the sidebar holds identity). */
+  bareHeader?: boolean;
 }
-const { lang, title, description, path, noindex = false } = Astro.props;
+const { lang, title, description, path, noindex = false, bareHeader = false } = Astro.props;
 const abs = (p: string) => new URL(p, SITE_URL).href;
 const canonical = abs(path);
 const paletteLabels = {
@@ -57,7 +59,7 @@ const helpLabels = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0e0f0c" />
+    <meta name="theme-color" content="#fbfaf7" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {
       noindex ? (
@@ -80,7 +82,7 @@ const helpLabels = {
     <slot name="head" />
   </head>
   <body>
-    <Header lang={lang} path={path} />
+    <Header lang={lang} path={path} bare={bareHeader} />
     <slot />
     <Footer lang={lang} />
     <CommandPalette client:idle lang={lang} labels={paletteLabels} email={OWNER.email} cvHref={OWNER.cvPath[lang]} />

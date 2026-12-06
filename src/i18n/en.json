@@ -79,5 +79,21 @@
   "list.count.other": "{n} projects",
   "about.title": "About",
   "about.body": "I'm a first-year Applied Computer Science student at Warsaw University of Technology and a member of its Google Developer Group. I build the tools I want to use myself: an AI voice assistant for Windows, a modular RPG engine for Minecraft servers, a one-script voice-cloning kit, and web apps in React and Next.js. I pick up new stacks fast, work well remotely, speak English at C1, and I'm looking for a part-time remote role that fits around my studies.",
-  "sheet.close": "Close"
+  "sheet.close": "Close",
+  "home.headline": "As a front-end engineer who builds with AI",
+  "home.headlineEm": "builds with AI",
+  "home.projects": "Projects",
+  "sidebar.label": "Profile",
+  "sidebar.focus": "Focus",
+  "sidebar.focusValue": "Front-end focused full-stack",
+  "sidebar.university": "University",
+  "sidebar.universityValue": "Warsaw University of Technology",
+  "sidebar.email": "Email",
+  "sidebar.location": "Location",
+  "sidebar.locationValue": "Warsaw, Poland · remote",
+  "sidebar.localTime": "Local time",
+  "sidebar.bio": "I build web apps in React and Next.js, and the AI tools I want to use myself: a voice assistant, a voice-cloning kit, an RPG engine. Looking for a part-time remote role.",
+  "cta.contact": "Contact",
+  "card.flagship": "Flagship",
+  "card.ai": "AI"
 }
