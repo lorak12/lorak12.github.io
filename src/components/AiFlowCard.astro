@@ -4,8 +4,10 @@ import type { Lang } from "../lib/lang";
 
 interface Props {
   lang: Lang;
+  /** Position in the grid (drives the staggered load-in). */
+  index?: number;
 }
-const { lang } = Astro.props;
+const { lang, index = 0 } = Astro.props;
 const steps = [
   { label: t(lang, "flow.spec"), ai: false },
   { label: t(lang, "flow.draft"), ai: true },
@@ -15,7 +17,7 @@ const steps = [
 ];
 ---
 
-<section class="info-card flow" data-card="ai-flow" data-fx aria-labelledby="flow-title">
+<section class="info-card flow" data-card="ai-flow" data-fx style={`--i:${index}`} aria-labelledby="flow-title">
   <p class="kicker" id="flow-title">{t(lang, "flow.title")}</p>
   <ol class="steps">
     {steps.map((s) => <li class:list={["step", { ai: s.ai }]}>{s.label}</li>)}

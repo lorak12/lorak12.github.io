@@ -6,16 +6,18 @@ import { heatCells } from "../lib/contributions";
 
 interface Props {
   lang: Lang;
+  /** Position in the grid (drives the staggered load-in). */
+  index?: number;
   /** Daily counts per week, oldest first (build-time data). */
   weeks: number[][];
 }
-const { lang, weeks } = Astro.props;
+const { lang, weeks, index = 0 } = Astro.props;
 const WEEKS = 26;
 const { cells, total } = heatCells(weeks, WEEKS);
 const label = `${total} ${t(lang, "heat.summary")}`;
 ---
 
-<section class="info-card heat" data-card="heatmap" data-fx aria-labelledby="heat-title">
+<section class="info-card heat" data-card="heatmap" data-fx style={`--i:${index}`} aria-labelledby="heat-title">
   <p class="kicker" id="heat-title">{t(lang, "heat.title")}</p>
   <a class="user" href={`https://github.com/${GITHUB_USER}`}>{GITHUB_USER}</a>
   <div class="cells" role="img" aria-label={label}>

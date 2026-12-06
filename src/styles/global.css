@@ -102,3 +102,96 @@ a:hover {
 .chip-status[data-status="wip"]::before {
   background: var(--warn);
 }
+
+/* ---------- Wow layer: load-in, spotlight, tilt (src/scripts/fx.ts sets the pointer vars) ---------- */
+
+/*
+ * Staggered load-in by grid position (--i). Pure CSS, so it also plays without JS and always ends
+ * visible; `backwards` (not `both`) hands transform back to :hover and the highlight states afterwards.
+ */
+@keyframes fx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+#card-grid > * {
+  animation: fx-rise 620ms var(--ease-out) backwards;
+  animation-delay: calc(120ms + min(var(--i, 0), 12) * 45ms);
+}
+
+/* Spotlight: a soft warm disc that follows the cursor, moved with transform only. */
+#card-grid > [data-fx] {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: var(--radius-card);
+}
+#card-grid > [data-fx]::after {
+  content: "";
+  position: absolute;
+  top: -170px;
+  left: -170px;
+  z-index: 2;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 208 92 / 0.34), rgb(255 208 92 / 0.1) 55%, transparent);
+  opacity: 0;
+  transform: translate(var(--mx, 50%), var(--my, 50%));
+  transition: opacity var(--dur-2) var(--ease-out);
+  pointer-events: none;
+}
+/* A rim of light on the edge nearest the cursor (repaints one thin ring, only on the hovered card). */
+#card-grid > [data-fx]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgb(232 150 28 / 0.9), transparent 70%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+  pointer-events: none;
+}
+#card-grid > [data-fx][style*="--mx"]::after,
+#card-grid > [data-fx][style*="--mx"]::before {
+  opacity: 1;
+}
+#card-grid > [data-card="ask"]::after {
+  background: radial-gradient(closest-side, rgb(255 226 122 / 0.14), transparent);
+}
+
+/* Lift and tilt, for a real mouse only. The Ask tile holds a form: it glows but stays put. */
+#card-grid > :where([data-fx]:not([data-card="ask"])) {
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #card-grid > [data-fx]:not([data-card="ask"]):hover {
+    transform: perspective(900px) translateY(-3px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    box-shadow: var(--shadow-lift);
+  }
+  /* A matched card keeps its ring while tilting. */
+  #card-grid > [data-project-card][data-state="match"]:hover {
+    box-shadow:
+      0 0 0 2px var(--text),
+      0 0 0 6px var(--accent),
+      var(--shadow-lift);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #card-grid > * {
+    animation: none;
+  }
+}

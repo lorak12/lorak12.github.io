@@ -4,12 +4,14 @@ import type { Lang } from "../lib/lang";
 
 interface Props {
   lang: Lang;
+  /** Position in the grid (drives the staggered load-in). */
+  index?: number;
   items: { title: string; href: string }[];
 }
-const { lang, items } = Astro.props;
+const { lang, items, index = 0 } = Astro.props;
 ---
 
-<section class="info-card now" data-card="now" data-fx aria-labelledby="now-title">
+<section class="info-card now" data-card="now" data-fx style={`--i:${index}`} aria-labelledby="now-title">
   <p class="kicker" id="now-title">{t(lang, "now.title")}</p>
   <ul class="list">
     {

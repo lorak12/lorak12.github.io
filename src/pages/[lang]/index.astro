@@ -15,6 +15,7 @@ import { pickText } from "../../lib/projects";
 import { loadContributions } from "../../lib/contributions";
 import { buildKnowledge } from "../../lib/knowledge";
 import { nowProjects, topStack } from "../../lib/stack";
+import { lastTileSpan } from "../../lib/grid";
 import contributionsCache from "../../data/contributions.cache.json";
 import type { ProjectData } from "../../lib/projectData";
 import { t } from "../../i18n/t";
@@ -50,8 +51,9 @@ const heat = contributions.weeks.length > 0;
 // AI flow and the heatmap are 2 wide, everything else 1.
 const tiles = (ask: number) => ask + projects.length + 2 + (heat ? 2 : 0) + (now.length ? 1 : 0) + (stack.length ? 1 : 0);
 const lastBase = stack.length || now.length ? 1 : heat || projects.length <= AFTER ? 2 : 1;
-const fill = (cols: number, ask: number) => lastBase + ((cols - (tiles(ask) % cols)) % cols);
-const gridStyle = `--last-md:${fill(2, 2)};--last-lg:${fill(4, 4)}`;
+const gridStyle = `--last-md:${lastTileSpan(tiles(2), 2, lastBase)};--last-lg:${lastTileSpan(tiles(4), 4, lastBase)}`;
+// Grid position of each tile in DOM order (drives the staggered load-in): Ask, 3 projects, AI flow, the rest.
+const tail = 1 + projects.length + 1;
 
 // Ask card: keyword-fallback data for this language only (keeps the island props small).
 const knowledge = buildKnowledge({
@@ -102,6 +104,10 @@ const headline = t(lang, "home.headline");
 const em = t(lang, "home.headlineEm");
 const at = em ? headline.lastIndexOf(em) : -1;
 const [before, mid] = at >= 0 ? [headline.slice(0, at), headline.slice(at)] : [headline, ""];
+// Words revealed one by one (each its own inline-block so it can move); --w orders them.
+const split = (text: string) => text.split(/\s+/).filter(Boolean);
+const lead = split(before);
+const marked = split(mid).map((w, k) => ({ w, k: lead.length + k }));
 ---
 
 <Base lang={lang} title={title} description={headline} path={`/${lang}/`} bareHeader>
@@ -112,7 +118,22 @@ const [before, mid] = at >= 0 ? [headline.slice(0, at), headline.slice(at)] : [h
       <Sidebar lang={lang} />
     </div>
     <main id="main" class="content" tabindex="-1">
-      <h1 class="headline">{before}{mid && <mark>{mid}</mark>}</h1>
+      <h1 class="headline">
+        {lead.map((w, k) => (
+          <>
+            <span class="w" style={`--w:${k}`}>{w}</span>{" "}
+          </>
+        ))}
+        {marked.length > 0 && (
+          <mark>
+            {marked.map(({ w, k }, n) => (
+              <>
+                <span class="w" style={`--w:${k}`}>{w}</span>{n < marked.length - 1 && " "}
+              </>
+            ))}
+          </mark>
+        )}
+      </h1>
       <section aria-labelledby="projects-title">
         <h2 id="projects-title" class="sr-only">{t(lang, "home.projects")}</h2>
         {
@@ -120,19 +141,19 @@ const [before, mid] = at >= 0 ? [headline.slice(0, at), headline.slice(at)] : [h
             <EmptyState lang={lang} />
           ) : (
             <div id="card-grid" class="grid" style={gridStyle}>
-              <section class="ask-tile" data-card="ask" data-fx aria-labelledby="ask-title">
+              <section class="ask-tile" data-card="ask" data-fx style="--i:0" aria-labelledby="ask-title">
                 <AskKarol client:visible lang={lang} labels={askLabels} suggestions={askSuggestions} items={askItems} />
               </section>
               {items.slice(0, AFTER).map((it, i) => (
-                <ProjectCard project={it.project} lang={lang} href={it.href} index={i} />
+                <ProjectCard project={it.project} lang={lang} href={it.href} index={i + 1} />
               ))}
-              <AiFlowCard lang={lang} />
+              <AiFlowCard lang={lang} index={AFTER + 1} />
               {items.slice(AFTER).map((it, i) => (
-                <ProjectCard project={it.project} lang={lang} href={it.href} index={i + AFTER} />
+                <ProjectCard project={it.project} lang={lang} href={it.href} index={i + AFTER + 2} />
               ))}
-              {heat && <HeatmapCard lang={lang} weeks={contributions.weeks} />}
-              {now.length > 0 && <NowCard lang={lang} items={now} />}
-              {stack.length > 0 && <StackCard lang={lang} items={stack} />}
+              {heat && <HeatmapCard lang={lang} weeks={contributions.weeks} index={tail} />}
+              {now.length > 0 && <NowCard lang={lang} items={now} index={tail + 1} />}
+              {stack.length > 0 && <StackCard lang={lang} items={stack} index={tail + 2} />}
             </div>
           )
         }
@@ -141,7 +162,9 @@ const [before, mid] = at >= 0 ? [headline.slice(0, at), headline.slice(at)] : [h
   </div>
   <script>
     import { bindHighlight } from "../../scripts/highlight";
+    import { bindFx } from "../../scripts/fx";
     bindHighlight();
+    bindFx();
   </script>
 </Base>
 
@@ -170,13 +193,36 @@ const [before, mid] = at >= 0 ? [headline.slice(0, at), headline.slice(at)] : [h
     text-wrap: balance;
   }
   .headline mark {
-    padding: 0 0.08em;
-    margin: 0 -0.04em;
-    border-radius: 0.18em;
-    background: linear-gradient(transparent 58%, var(--accent) 58%, var(--accent) 92%, transparent 92%);
+    background: none;
     color: inherit;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
+  }
+  /* The marker stroke sits on each word, padded so neighbours overlap across the space: it reads as one
+     bar at rest and sweeps in word by word with the reveal (and wraps cleanly on narrow screens). */
+  .headline mark .w {
+    padding: 0 0.16em;
+    margin: 0 -0.16em;
+    border-radius: 0.14em;
+    background: linear-gradient(transparent 58%, var(--accent) 58%, var(--accent) 92%, transparent 92%);
+  }
+  .headline mark .w:first-child {
+    margin-left: -0.08em;
+    padding-left: 0.08em;
+  }
+  .headline .w {
+    display: inline-block;
+    animation: fx-word 700ms var(--ease-out) backwards;
+    animation-delay: calc(60ms + var(--w) * 60ms);
+  }
+  @keyframes fx-word {
+    from {
+      opacity: 0;
+      transform: translateY(0.45em);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .headline .w {
+      animation: none;
+    }
   }
 
   .grid {
@@ -224,8 +270,13 @@ const [before, mid] = at >= 0 ? [headline.slice(0, at), headline.slice(at)] : [h
     }
   }
   .ask-tile {
+    box-shadow: var(--shadow-card);
     display: flex;
     flex-direction: column;
     min-width: 0;
+  }
+  /* The tile clips the spotlight, so it carries the shadow its island would otherwise draw. */
+  .ask-tile :global(.ask) {
+    box-shadow: none;
   }
 </style>
