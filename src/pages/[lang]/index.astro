@@ -4,12 +4,19 @@ import Aurora from "../../components/Aurora.astro";
 import Sidebar from "../../components/Sidebar.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
 import EmptyState from "../../components/EmptyState.astro";
+import AiFlowCard from "../../components/AiFlowCard.astro";
+import HeatmapCard from "../../components/HeatmapCard.astro";
+import NowCard from "../../components/NowCard.astro";
+import StackCard from "../../components/StackCard.astro";
 import { LANGS, projectsSegment, type Lang } from "../../lib/lang";
 import { getProjects } from "../../lib/data";
 import { pickText } from "../../lib/projects";
+import { loadContributions } from "../../lib/contributions";
+import { nowProjects, topStack } from "../../lib/stack";
+import contributionsCache from "../../data/contributions.cache.json";
 import type { ProjectData } from "../../lib/projectData";
 import { t } from "../../i18n/t";
-import { OWNER } from "../../../site.config.mjs";
+import { GITHUB_USER, OWNER } from "../../../site.config.mjs";
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
@@ -22,6 +29,17 @@ const items = projects.map((project) => ({
   project,
   href: `/${lang}/${projectsSegment(lang)}/${project.slug}/`,
 }));
+
+// Build-time only: live GraphQL with a token, else the committed cache. No token ever reaches the browser.
+const { data: contributions } = await loadContributions({
+  token: process.env.GITHUB_TOKEN,
+  user: GITHUB_USER,
+  cache: contributionsCache,
+});
+const now = nowProjects(projects).map((p) => ({ title: p.title, href: items.find((i) => i.project === p)!.href }));
+const stack = topStack(projects, 10);
+// Info cards slot in after the first three tiles so the flagships stay above the fold.
+const AFTER = 3;
 
 // Serialised once for client scripts (palette, later the Ask card); `<` escaped so it can't close the tag.
 const data = items.map(({ project: p, href }) => ({
@@ -62,9 +80,16 @@ const [before, mid] = at >= 0 ? [headline.slice(0, at), headline.slice(at)] : [h
             <EmptyState lang={lang} />
           ) : (
             <div id="card-grid" class="grid">
-              {items.map((it, i) => (
+              {items.slice(0, AFTER).map((it, i) => (
                 <ProjectCard project={it.project} lang={lang} href={it.href} index={i} />
               ))}
+              <AiFlowCard lang={lang} />
+              {items.slice(AFTER).map((it, i) => (
+                <ProjectCard project={it.project} lang={lang} href={it.href} index={i + AFTER} />
+              ))}
+              {contributions.weeks.length > 0 && <HeatmapCard lang={lang} weeks={contributions.weeks} />}
+              {now.length > 0 && <NowCard lang={lang} items={now} />}
+              {stack.length > 0 && <StackCard lang={lang} items={stack} />}
             </div>
           )
         }
@@ -115,6 +140,12 @@ const [before, mid] = at >= 0 ? [headline.slice(0, at), headline.slice(at)] : [h
   @media (min-width: 640px) {
     .grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: dense;
+    }
+    /* Info tiles are wide; an optional leading chat tile can take the first slots without clashing. */
+    .grid > :global([data-card="ai-flow"]),
+    .grid > :global([data-card="heatmap"]) {
+      grid-column: span 2;
     }
   }
   @media (min-width: 1024px) {

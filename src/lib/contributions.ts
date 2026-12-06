@@ -60,3 +60,18 @@ export function levelFor(count: number, max: number): 0 | 1 | 2 | 3 | 4 {
   if (r <= 0.75) return 3;
   return 4;
 }
+
+export interface HeatCell {
+  count: number;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
+/** Last `weekCount` weeks as a flat, week-major list of 7 cells per week (short weeks padded with zeros). */
+export function heatCells(weeks: number[][], weekCount: number): { cells: HeatCell[]; total: number } {
+  const counts = weeks.slice(-weekCount).flatMap((w) => Array.from({ length: 7 }, (_, i) => w[i] ?? 0));
+  const max = Math.max(0, ...counts);
+  return {
+    cells: counts.map((count) => ({ count, level: levelFor(count, max) })),
+    total: counts.reduce((a, b) => a + b, 0),
+  };
+}

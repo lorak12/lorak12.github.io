@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { levelFor, loadContributions, parseContributions } from "../../src/lib/contributions";
+import { heatCells, levelFor, loadContributions, parseContributions } from "../../src/lib/contributions";
 
 const gql = {
   data: {
@@ -63,5 +63,20 @@ describe("levelFor", () => {
     expect(levelFor(10, 10)).toBe(4);
     expect(levelFor(3, 0)).toBe(0);
     expect(levelFor(1, 10)).toBe(1);
+  });
+});
+
+describe("heatCells", () => {
+  it("returns no cells for no weeks", () => {
+    expect(heatCells([], 26)).toEqual({ cells: [], total: 0 });
+  });
+  it("keeps only the last N weeks, pads short weeks to 7 days, and buckets by the busiest day shown", () => {
+    const weeks = [[99, 99, 99, 99, 99, 99, 99], [0, 1, 2, 4], [4, 0, 0, 0, 0, 0, 0]];
+    const { cells, total } = heatCells(weeks, 2);
+    expect(cells).toHaveLength(14);
+    expect(total).toBe(11);
+    expect(cells.slice(0, 7).map((c) => c.level)).toEqual([0, 1, 2, 4, 0, 0, 0]);
+    expect(cells[7]).toEqual({ count: 4, level: 4 });
+    expect(cells[13]).toEqual({ count: 0, level: 0 });
   });
 });

@@ -95,5 +95,16 @@
   "sidebar.bio": "I build web apps in React and Next.js, and the AI tools I want to use myself: a voice assistant, a voice-cloning kit, an RPG engine. Looking for a part-time remote role.",
   "cta.contact": "Contact",
   "card.flagship": "Flagship",
-  "card.ai": "AI"
+  "card.ai": "AI",
+  "flow.title": "How I work with AI",
+  "flow.spec": "Spec",
+  "flow.draft": "Claude drafts",
+  "flow.review": "I review",
+  "flow.tests": "Tests",
+  "flow.ship": "Ship",
+  "flow.note": "I use AI for speed, never for judgment.",
+  "heat.title": "GitHub",
+  "heat.summary": "contributions in the last 26 weeks",
+  "now.title": "Now",
+  "stack.title": "Stack"
 }

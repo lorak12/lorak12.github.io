@@ -95,5 +95,16 @@
   "sidebar.bio": "Tworzę aplikacje webowe w React i Next.js oraz narzędzia AI, z których sam chcę korzystać: asystenta głosowego, zestaw do klonowania głosu, silnik RPG. Szukam pracy zdalnej w niepełnym wymiarze.",
   "cta.contact": "Kontakt",
   "card.flagship": "Flagowy",
-  "card.ai": "AI"
+  "card.ai": "AI",
+  "flow.title": "Jak pracuję z AI",
+  "flow.spec": "Specyfikacja",
+  "flow.draft": "Claude szkicuje",
+  "flow.review": "Ja recenzuję",
+  "flow.tests": "Testy",
+  "flow.ship": "Wdrożenie",
+  "flow.note": "Używam AI do szybkości, nigdy do osądu.",
+  "heat.title": "GitHub",
+  "heat.summary": "wkładów w ostatnich 26 tygodniach",
+  "now.title": "Teraz",
+  "stack.title": "Stos"
 }

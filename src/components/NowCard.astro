@@ -1,0 +1,75 @@
+---
+import { t } from "../i18n/t";
+import type { Lang } from "../lib/lang";
+
+interface Props {
+  lang: Lang;
+  items: { title: string; href: string }[];
+}
+const { lang, items } = Astro.props;
+---
+
+<section class="info-card now" data-card="now" data-fx aria-labelledby="now-title">
+  <p class="kicker" id="now-title">{t(lang, "now.title")}</p>
+  <ul class="list">
+    {
+      items.map((it) => (
+        <li>
+          <span class="dot" aria-hidden="true" />
+          <a href={it.href}>{it.title}</a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .info-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-width: 0;
+    padding: 16px 18px 18px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .kicker {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--warn);
+  }
+  .list a {
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    text-decoration: none;
+  }
+  .list a:hover {
+    text-decoration: underline;
+  }
+</style>
