@@ -159,7 +159,7 @@ export default function AskKarol({ lang, labels, suggestions, scope, items }: Pr
       finish(final, trailer.sources, trailer.fallback);
     } catch {
       if (ctrl.signal.aborted) return;
-      const fb = fallbackAnswer(q, items, lang);
+      const fb = fallbackAnswer(q, items, lang, scope);
       finish(fb.text, fb.sources, true);
     }
   }
