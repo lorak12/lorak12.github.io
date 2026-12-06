@@ -15,7 +15,6 @@
   --idle: #a39e92;
 
   --radius-card: 20px;
-  --radius-2: 12px;
   --radius-pill: 999px;
   --shadow-card: 0 1px 2px rgb(21 20 15 / 0.04), 0 4px 16px rgb(21 20 15 / 0.05);
   --shadow-lift: 0 2px 4px rgb(21 20 15 / 0.05), 0 16px 36px -8px rgb(21 20 15 / 0.16);
@@ -50,7 +49,6 @@
   --sp-12: 48px;
   --sp-16: 64px;
 
-  --radius-0: 0;
   --radius-1: 6px;
 
   --page-max: 1440px;
