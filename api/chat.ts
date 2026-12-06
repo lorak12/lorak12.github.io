@@ -1,15 +1,15 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createChatHandler } from "../src/lib/chat/handler.js";
 import { createRateLimiter } from "../src/lib/chat/guard.js";
-import type { Knowledge } from "../src/lib/knowledge";
+import { loadKnowledge } from "../src/lib/chat/load-knowledge.js";
 
 // Read at module load from the project root (Vercel sets cwd to it); vercel.json `includeFiles` ships the
 // file, which `npm run build` generates. Avoids relying on bundler JSON-import support.
-const knowledge = JSON.parse(readFileSync(join(process.cwd(), "api", "_knowledge.json"), "utf8")) as Knowledge;
+const knowledge = loadKnowledge(join(process.cwd(), "api", "_knowledge.json"));
 
-const hasKey = !!process.env.ANTHROPIC_API_KEY;
+// Without knowledge the model would answer from nothing, so serve the static fallback instead.
+const hasKey = !!process.env.ANTHROPIC_API_KEY && knowledge.items.length > 0;
 const client = hasKey ? new Anthropic() : null;
 const model = process.env.CHAT_MODEL ?? "claude-haiku-5-5";
 
